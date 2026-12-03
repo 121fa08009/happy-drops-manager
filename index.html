@@ -3506,7 +3506,7 @@ function orders(){window.hdOrdersTab="upcoming";window.hdOrderFormOpen=false;win
 .hd-access-option input{width:18px;height:18px;accent-color:#147dcc}
 .hd-login-info{background:#eef7ff;border:1px solid #d6eaf9;color:#315970;border-radius:10px;padding:10px;margin:10px 0}
 .hd-staff-login-state{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:999px;background:#e7f5ed;color:#216c43;font-size:11px;font-weight:800}
-#hdEmployeeSwitchNav{border-top:1px solid #d9e2e8;margin-top:8px;padding-top:8px}
+#hdEmployeeSwitchNav{border-top:0;border-bottom:1px solid #d9e2e8;margin:0 0 8px;padding:8px 13px;font-weight:800;color:#a23c3c}
 @media(max-width:480px){.hd-login-card{margin:12px auto;padding:17px}.hd-access-options{grid-template-columns:1fr}}
 
 </style>
@@ -3672,7 +3672,7 @@ function manageLoginAccess(){
   }
   function applyVisibility(){
     var drawerEl=document.getElementById("drawer"),side=drawerEl&&drawerEl.querySelector(".side");if(!currentUser){if(drawerEl)drawerEl.classList.remove("open");return}
-    var link=document.getElementById("hdEmployeeSwitchNav");if(side&&!link){link=document.createElement("div");link.id="hdEmployeeSwitchNav";link.className="nav";side.appendChild(link)}if(link){link.textContent=(currentUser.role==="owner"?"👑 Chaitanya":currentUser.name)+" (Logout)";link.onclick=window.hdEmployeeSwitchUser;link.style.display=""}
+    var link=document.getElementById("hdEmployeeSwitchNav");if(side&&!link){link=document.createElement("div");link.id="hdEmployeeSwitchNav";link.className="nav";side.appendChild(link)}if(side&&link){var drawerBrand=side.querySelector(".hd-drawer-brand");if(drawerBrand&&drawerBrand.nextElementSibling!==link)side.insertBefore(link,drawerBrand.nextElementSibling)}if(link){link.textContent=(currentUser.role==="owner"?"👑 Chaitanya":currentUser.name)+" (Logout)";link.onclick=window.hdEmployeeSwitchUser;link.style.display=""}
     var navMap=[["dealers","dealers"],["rentals","rentals"],["orders","orders"],["stock","stock"],["money","money"],["attendance","attendance"],["backwash","backwash"],["owner","owner"]];
     document.querySelectorAll("#drawer .nav").forEach(function(el){if(el.id==="hdEmployeeSwitchNav"){el.style.display="";return}var click=String(el.getAttribute("onclick")||"").toLowerCase(),key=null;navMap.forEach(function(pair){if(click.indexOf(pair[0]+"()")>=0)key=pair[1]});if(key==="owner"&&currentUser.role!=="owner")el.style.display="none";else if(key)el.style.display=pageAllowed(key)?"":"none"});
     document.querySelectorAll(".home-grid button").forEach(function(el){var click=String(el.getAttribute("onclick")||"").toLowerCase(),key=null;navMap.forEach(function(pair){if(click.indexOf(pair[0]+"()")>=0)key=pair[1]});if(click.indexOf("window.open")>=0)key="orders";if(key==="owner"&&currentUser.role!=="owner")el.style.display="none";else if(key)el.style.display=pageAllowed(key)?"":"none"})
@@ -6349,7 +6349,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
 .hd-invoice-total strong{padding:9px 12px;border:1px solid #243746;font-size:14px}
 .hd-invoice-extra-totals{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:0 0 8px;color:#172b3b;font-size:13px;font-weight:700}
 .hd-invoice-extra-total{display:flex;justify-content:space-between;gap:18px;width:min(250px,100%);padding:2px 4px}
-.hd-invoice-share-row{display:flex;gap:8px;justify-content:center;margin:12px 0 2px}.hd-invoice-share-row .btn{flex:1;min-width:0;width:auto;background:#128c4a;color:#fff;border-color:#128c4a}.hd-invoice-print-button{background:#1769aa!important;border-color:#1769aa!important}.hd-invoice-thermal-paper{display:none}
+.hd-invoice-share-row{display:flex;gap:8px;justify-content:center;margin:12px 0 2px}.hd-invoice-share-row .btn{flex:1;min-width:0;width:auto;background:#128c4a;color:#fff;border-color:#128c4a}#hdInvoiceShareButton{background:#25D366!important;border-color:#25D366!important;color:#fff!important}.hd-invoice-print-button{background:#1769aa!important;border-color:#1769aa!important}.hd-invoice-thermal-paper{display:none}
 
 
 .hd-invoice-share-status{min-height:0;margin:0;text-align:center;color:#50697d;font-size:12px;font-weight:600}.hd-invoice-share-status:empty{display:none}
@@ -6408,7 +6408,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
   function invoiceExtraTotalsMarkup(data){
     var delivery=hasInvoiceValue(data.deliveryCharges)?escapeHtml(money(data.deliveryCharges)):"";
     var advance=hasInvoiceValue(data.advancePaid)?escapeHtml(money(data.advancePaid)):"";
-    return '<div class="hd-invoice-extra-totals"><div class="hd-invoice-extra-total"><span>Delivery Charges</span><span>'+delivery+'</span></div><div class="hd-invoice-extra-total"><span>Advance Paid</span><span>'+advance+'</span></div></div>';
+    var balance=escapeHtml(money(data.amountDue));
+    return '<div class="hd-invoice-extra-totals"><div class="hd-invoice-extra-total"><span>Delivery Charges</span><span>'+delivery+'</span></div><div class="hd-invoice-extra-total"><span>Advance Paid</span><span>'+advance+'</span></div><div class="hd-invoice-extra-total hd-invoice-balance"><span>Remaining Balance</span><strong>'+balance+'</strong></div></div>';
   }
   function field(data,names){
     for(var i=0;i<names.length;i++){var key=norm(names[i]);if(Object.prototype.hasOwnProperty.call(data,key)&&data[key]!==""&&data[key]!=null)return data[key]}
@@ -6466,6 +6467,10 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
   function mapInvoice(raw){
     var products=collectProducts(raw),sum=products.reduce(function(total,item){return total+item.amount},0);
     var total=field(raw,["Billed Amount","Billed Amount Rs","Total Amount","Invoice Total"]);
+    var deliveryCharges=field(raw,["Delivery Charges","Delivery Charge","Delivery Charges Rs","Delivery Amount"]);
+    var advancePaid=field(raw,["Advance Paid","Advance Amount","Advance","Amount Paid"]);
+    var billedTotal=total!==""?number(total):sum;
+    var amountDue=Math.max(0,billedTotal+number(deliveryCharges)-number(advancePaid));
     return {
       invoiceNo:String(field(raw,["Invoice No","Invoice Number","InvoiceNo"])||""),
       orderId:String(field(raw,["Order ID","OrderId"])||""),
@@ -6476,11 +6481,11 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
       mobile:String(field(raw,["Mobile Number","Mobile No","Phone Number","Mobile"])||""),
       address:String(field(raw,["Address","Delivery Address"])||""),
       deliveryBy:String(field(raw,["Delivery By","Delivered By"])||""),
-      deliveryCharges:field(raw,["Delivery Charges","Delivery Charge","Delivery Charges Rs","Delivery Amount"]),
-      advancePaid:field(raw,["Advance Paid","Advance Amount","Advance","Amount Paid"]),
-      amountDue:field(raw,["Amount Due","Balance Due","Due Amount","Balance Amount"]),
+      deliveryCharges:deliveryCharges,
+      advancePaid:advancePaid,
+      amountDue:amountDue,
       products:products,
-      total:total!==""?number(total):sum
+      total:billedTotal
     };
   }
   function logoSource(){
@@ -6494,7 +6499,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     }).join("");
     var period=[data.billingStart,data.billingEnd].filter(Boolean).join(" to ");
     function detail(label,value){return value?'<div class="hd-thermal-line"><span>'+label+':</span><span>'+escapeHtml(value)+'</span></div>':""}
-    return '<article id="hdInvoiceThermalPaper" class="hd-invoice-thermal-paper"><header class="hd-thermal-center"><div class="hd-thermal-brand">HAPPY DROPS</div><div class="hd-thermal-subtitle">SRI CHAITANYA AQUA PRODUCTS</div><div>GSTIN: 37AIOPB2737R1ZN</div><div>FSSAI: 1012307000004</div><div>#12/204/1, Bharathamatha Center</div><div>Tadepalli, Guntur (Dt), Andhra Pradesh, 522501</div><div>Cell: 8367234777, 7893234777</div></header><hr class="hd-thermal-rule"><div class="hd-thermal-center"><b>BILL OF SUPPLY</b></div>'+detail("Invoice No",data.invoiceNo)+detail("Invoice Date",data.date)+detail("Billing Period",period)+detail("Delivery By",data.deliveryBy)+'<hr class="hd-thermal-rule"><b>Customer</b>'+detail("Name",data.name)+detail("Mobile",data.mobile)+(data.address?'<div class="hd-thermal-address"><b>Address:</b> '+escapeHtml(data.address)+'</div>':"")+'<hr class="hd-thermal-rule"><b>Items</b>'+(products||'<div>No product lines found.</div>')+'<hr class="hd-thermal-rule"><div class="hd-thermal-line"><b>Billed Amount</b><b>'+escapeHtml(money(data.total))+'</b></div><div class="hd-thermal-line"><span>Delivery Charges</span><span>'+(hasInvoiceValue(data.deliveryCharges)?escapeHtml(money(data.deliveryCharges)):"")+'</span></div><div class="hd-thermal-line"><span>Advance Paid</span><span>'+(hasInvoiceValue(data.advancePaid)?escapeHtml(money(data.advancePaid)):"")+'</span></div><div class="hd-thermal-center hd-thermal-item-detail">Thank you for choosing Happy Drops</div></article>';
+    return '<article id="hdInvoiceThermalPaper" class="hd-invoice-thermal-paper"><header class="hd-thermal-center"><div class="hd-thermal-brand">HAPPY DROPS</div><div class="hd-thermal-subtitle">SRI CHAITANYA AQUA PRODUCTS</div><div>GSTIN: 37AIOPB2737R1ZN</div><div>FSSAI: 1012307000004</div><div>#12/204/1, Bharathamatha Center</div><div>Tadepalli, Guntur (Dt), Andhra Pradesh, 522501</div><div>Cell: 8367234777, 7893234777</div></header><hr class="hd-thermal-rule"><div class="hd-thermal-center"><b>BILL OF SUPPLY</b></div>'+detail("Invoice No",data.invoiceNo)+detail("Invoice Date",data.date)+detail("Billing Period",period)+detail("Delivery By",data.deliveryBy)+'<hr class="hd-thermal-rule"><b>Customer</b>'+detail("Name",data.name)+detail("Mobile",data.mobile)+(data.address?'<div class="hd-thermal-address"><b>Address:</b> '+escapeHtml(data.address)+'</div>':"")+'<hr class="hd-thermal-rule"><b>Items</b>'+(products||'<div>No product lines found.</div>')+'<hr class="hd-thermal-rule"><div class="hd-thermal-line"><b>Billed Amount</b><b>'+escapeHtml(money(data.total))+'</b></div><div class="hd-thermal-line"><span>Delivery Charges</span><span>'+(hasInvoiceValue(data.deliveryCharges)?escapeHtml(money(data.deliveryCharges)):"")+'</span></div><div class="hd-thermal-line"><span>Advance Paid</span><span>'+(hasInvoiceValue(data.advancePaid)?escapeHtml(money(data.advancePaid)):"")+'</span></div><div class="hd-thermal-line"><b>Remaining Balance</b><b>'+escapeHtml(money(data.amountDue))+'</b></div><div class="hd-thermal-center hd-thermal-item-detail">Thank you for choosing Happy Drops</div></article>';
   }
   function renderInvoice(data){
     activeInvoice=data;shareFile=null;
@@ -6567,7 +6572,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     for(var r=0;r<=renderRows.length;r++){var yy=tableY+headerH+r*rowH;ctx.beginPath();ctx.moveTo(tableX,yy);ctx.lineTo(tableX+tableW,yy);ctx.stroke()}
     var totalRows=[{label:"Billed Amount",value:money(data.total),bold:true}];
     totalRows.push({label:"Delivery Charges",value:hasInvoiceValue(data.deliveryCharges)?money(data.deliveryCharges):""});
-    totalRows.push({label:"Advance Paid",value:hasInvoiceValue(data.advancePaid)?money(data.advancePaid):""});
+    totalRows.push({label:"Advance Paid",value:hasInvoiceValue(data.advancePaid)?money(data.advancePaid):""});totalRows.push({label:"Remaining Balance",value:money(data.amountDue),bold:true});
     var totalY=tableBottom+22,totalRowHeight=40,totalBoxHeight=totalRows.length*totalRowHeight+12;
     ctx.strokeRect(W-430,totalY,370,totalBoxHeight);
     totalRows.forEach(function(row,index){var y=totalY+27+index*totalRowHeight;ctx.textAlign="left";ctx.font=(row.bold?"bold ":"")+"19px Arial";ctx.fillStyle="#172b3b";ctx.fillText(row.label+":",W-414,y);ctx.textAlign="right";ctx.fillText(row.value,W-78,y)});
@@ -6617,7 +6622,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     lines.push("Delivery Charges : "+shareInvoiceAmount(data.deliveryCharges,true));
     lines.push("Advance Paid : "+shareInvoiceAmount(data.advancePaid,true));
     var due=data.amountDue!==""&&data.amountDue!=null?number(data.amountDue):Math.max(0,number(data.total)-number(data.advancePaid));
-    lines.push("Amount Due : "+shareInvoiceAmount(due,false));
+    lines.push("Remaining Balance : "+shareInvoiceAmount(due,false));
     return lines.join("\n");
   }
   function whatsappPhone(raw){
