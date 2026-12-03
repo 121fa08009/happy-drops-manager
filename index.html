@@ -6615,6 +6615,14 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
   window.hdInvoiceThermalPrint=function(){
     if(!activeInvoice){alert("Load an invoice before printing.");return}
     if(!document.getElementById("hdInvoiceThermalPaper")){alert("Thermal invoice is not ready.");return}
+    if(window.HappyDropsNative&&typeof window.HappyDropsNative.postMessage==="function"){
+      try{
+        var invoice={invoiceNo:activeInvoice.invoiceNo,date:activeInvoice.date,name:activeInvoice.name,mobile:activeInvoice.mobile,address:activeInvoice.address,deliveryBy:activeInvoice.deliveryBy,billingStart:activeInvoice.billingStart,billingEnd:activeInvoice.billingEnd,total:activeInvoice.total,deliveryCharges:activeInvoice.deliveryCharges,advancePaid:activeInvoice.advancePaid,amountDue:activeInvoice.amountDue,products:activeInvoice.products||[]};
+        window.HappyDropsNative.postMessage(JSON.stringify({type:"printInvoice",invoice:invoice}));
+        return;
+      }catch(error){alert("Could not send this invoice to the Android printer. Please try again.");return}
+    }
+    if(/HappyDropsAndroid/i.test(navigator.userAgent||"")){alert("The Android printer connection is not available yet. Update the published Happy Drops page and Android System WebView, then try again.");return}
     window.print();
   };
   window.hdInvoiceOpenForm=function(){
