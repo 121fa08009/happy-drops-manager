@@ -6451,6 +6451,9 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
       mobile:String(field(raw,["Mobile Number","Mobile No","Phone Number","Mobile"])||""),
       address:String(field(raw,["Address","Delivery Address"])||""),
       deliveryBy:String(field(raw,["Delivery By","Delivered By"])||""),
+      deliveryCharges:field(raw,["Delivery Charges","Delivery Charge","Delivery Charges Rs","Delivery Amount"]),
+      advancePaid:field(raw,["Advance Paid","Advance Amount","Advance","Amount Paid"]),
+      amountDue:field(raw,["Amount Due","Balance Due","Due Amount","Balance Amount"]),
       products:products,
       total:total!==""?number(total):sum
     };
@@ -6568,6 +6571,26 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     link.href=url;link.download=file.name||"Happy-Drops-Invoice.png";document.body.appendChild(link);link.click();link.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},60000);
   }
+  function shareInvoiceDate(value){
+    var text=String(value||"").trim(),months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],m=text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);
+    if(m){var year=m[3].length===2?"20"+m[3]:m[3],month=Number(m[2]);if(month>=1&&month<=12)return String(Number(m[1])).padStart(2,"0")+"-"+months[month-1]+"-"+year}
+    m=text.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return m[3]+"-"+months[Number(m[2])-1]+"-"+m[1];
+    return text;
+  }
+  function shareInvoiceAmount(value,blankIfMissing){
+    if(blankIfMissing&&(value==null||String(value).trim()===""))return "";
+    return number(value).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2});
+  }
+  function invoiceShareMessage(data){
+    var lines=["Happy Drops","Invoice No : "+(data.invoiceNo||""),"Invoice Date : "+shareInvoiceDate(data.date),"Name : "+(data.name||""),"Mobile No : "+(data.mobile||""),"Address : "+(data.address||""),"","Product Details"];
+    (data.products||[]).forEach(function(item){if(item&&item.name)lines.push(item.name+": "+shareInvoiceAmount(item.quantity,false))});
+    lines.push("","Billed Amount : "+shareInvoiceAmount(data.total,false));
+    lines.push("Delivery Charges : "+shareInvoiceAmount(data.deliveryCharges,true));
+    lines.push("Advance Paid : "+shareInvoiceAmount(data.advancePaid,true));
+    var due=data.amountDue!==""&&data.amountDue!=null?number(data.amountDue):Math.max(0,number(data.total)-number(data.advancePaid));
+    lines.push("Amount Due : "+shareInvoiceAmount(due,false));
+    return lines.join("\n");
+  }
   function whatsappPhone(raw){
     var digits=String(raw||"").replace(/\D/g,"");
     while(digits.charAt(0)==="0"&&digits.length>10)digits=digits.slice(1);
@@ -6578,7 +6601,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
   window.hdInvoiceShare=function(){
     if(!activeInvoice||!shareFile){var ready=document.getElementById("hdInvoiceShareStatus");if(ready)ready.textContent="Invoice image is still preparing. Try again in a moment.";return}
     var phone=whatsappPhone(activeInvoice.mobile);
-    var message="Please find attached Happy Drops invoice "+activeInvoice.invoiceNo+".";
+    var message=invoiceShareMessage(activeInvoice);
     var status=document.getElementById("hdInvoiceShareStatus");
     try{
       if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[shareFile]}))){
