@@ -6259,7 +6259,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
 .hd-invoices-heading h2{margin:2px 0;color:#17324d}
 .hd-invoice-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 14px}
 .hd-invoice-tools input{min-width:0;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #b9cbd9;border-radius:10px;font-size:16px}
-.hd-invoice-search-status{min-height:20px;margin:7px 0;color:#5d7385;font-size:13px;font-weight:600}
+.hd-invoice-search-status{min-height:0;margin:0;color:#5d7385;font-size:13px;font-weight:600}.hd-invoice-search-status:empty{display:none}
 .hd-invoice-paper{max-width:760px;margin:12px auto;padding:clamp(14px,3vw,26px);background:#fff;border:1px solid #cbd6df;border-radius:10px;color:#182b3b;box-shadow:0 4px 16px #19334a12}
 .hd-invoice-paper-head{position:relative;text-align:center;border-bottom:2px solid #23384b;padding:6px 8px 12px}
 .hd-invoice-recipient{position:absolute;right:4px;top:0;font-size:10px;font-weight:700;color:#4b5964}
@@ -6283,9 +6283,9 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
 .hd-invoice-total{display:flex;justify-content:flex-end;margin:12px 0 4px}
 .hd-invoice-total strong{padding:9px 12px;border:1px solid #243746;font-size:14px}
 .hd-invoice-share-row{display:flex;justify-content:center;margin:12px 0 2px}
-.hd-invoice-share-row .btn{background:#168b4b;color:#fff;border-color:#168b4b;min-width:min(100%,280px)}
+.hd-invoice-share-row .btn{background:#128c4a;color:#fff;border-color:#128c4a;min-width:min(100%,280px)}
 .hd-invoice-share-row .btn:disabled{opacity:.65}
-.hd-invoice-share-status{min-height:20px;margin:6px 0 0;text-align:center;color:#50697d;font-size:12px;font-weight:600}
+.hd-invoice-share-status{min-height:0;margin:0;text-align:center;color:#50697d;font-size:12px;font-weight:600}.hd-invoice-share-status:empty{display:none}
 .hd-invoice-form-modal{position:fixed;inset:0;z-index:24000;display:flex;align-items:center;justify-content:center;padding:10px;background:#10283dcc}
 .hd-invoice-form-dialog{display:flex;flex-direction:column;width:min(940px,100%);height:min(94dvh,900px);background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 55px #06152277}
 .hd-invoice-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#087fbd;color:#fff}
@@ -6410,7 +6410,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     var period=[data.billingStart,data.billingEnd].filter(Boolean).join(" to ");
     var metaLeft='<div class="hd-invoice-meta-col"><div class="hd-invoice-meta-line"><b>Invoice No</b><span>:</span><span>'+escapeHtml(data.invoiceNo)+'</span></div><div class="hd-invoice-meta-line"><b>Invoice Date</b><span>:</span><span>'+escapeHtml(data.date)+'</span></div><div class="hd-invoice-meta-line"><b>Billing Period</b><span>:</span><span>'+escapeHtml(period)+'</span></div><div class="hd-invoice-meta-line"><b>Delivery By</b><span>:</span><span>'+escapeHtml(data.deliveryBy)+'</span></div></div>';
     var metaRight='<div class="hd-invoice-meta-col"><div class="hd-invoice-meta-line"><b>Name</b><span>:</span><span>'+escapeHtml(data.name)+'</span></div><div class="hd-invoice-meta-line"><b>Mobile No</b><span>:</span><span>'+escapeHtml(data.mobile)+'</span></div><div class="hd-invoice-meta-line"><b>Address</b><span>:</span><span>'+escapeHtml(data.address)+'</span></div></div>';
-    result.innerHTML='<article class="hd-invoice-paper" id="hdInvoicePaper"><div class="hd-invoice-paper-head"><span class="hd-invoice-recipient">Original for Recipient</span><div class="hd-invoice-brandrow">'+(logo?'<img class="hd-invoice-logo" src="'+escapeHtml(logo)+'" alt="Happy Drops">':'')+'<div class="hd-invoice-brandname">HAPPY DROPS</div></div><div class="hd-invoice-company">SRI CHAITANYA AQUA PRODUCTS<small>GSTIN: 37AIOPB2737R1ZN (Composition Dealer) · FSSAI: 1012307000004<br>#12/204/1, Bharathamatha Center, Tadepalli, Guntur (Dt), Andhra Pradesh, 522501.<br>Cell: 8367234777, 7893234777 · E-mail: happydropscare@gmail.com</small></div></div><div class="hd-invoice-title"><span>Bill of Supply</span></div><div class="hd-invoice-meta">'+metaLeft+metaRight+'</div><div class="hd-invoice-table-wrap"><table class="hd-invoice-table"><thead><tr><th>S. No</th><th>Particulars</th><th>Quantity</th><th>Unit Price</th><th>Amount (Rs.)</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="hd-invoice-total"><strong>Billed Amount: '+escapeHtml(money(data.total))+'</strong></div></article><div class="hd-invoice-share-row"><button type="button" id="hdInvoiceShareButton" class="btn" onclick="hdInvoiceShare()">Share on WhatsApp</button></div><div class="hd-invoice-share-status" id="hdInvoiceShareStatus">Preparing invoice image…</div>';
+    result.innerHTML='<article class="hd-invoice-paper" id="hdInvoicePaper"><div class="hd-invoice-paper-head"><span class="hd-invoice-recipient">Original for Recipient</span><div class="hd-invoice-brandrow">'+(logo?'<img class="hd-invoice-logo" src="'+escapeHtml(logo)+'" alt="Happy Drops">':'')+'<div class="hd-invoice-brandname">HAPPY DROPS</div></div><div class="hd-invoice-company">SRI CHAITANYA AQUA PRODUCTS<small>GSTIN: 37AIOPB2737R1ZN (Composition Dealer) · FSSAI: 1012307000004<br>#12/204/1, Bharathamatha Center, Tadepalli, Guntur (Dt), Andhra Pradesh, 522501.<br>Cell: 8367234777, 7893234777 · E-mail: happydropscare@gmail.com</small></div></div><div class="hd-invoice-title"><span>Bill of Supply</span></div><div class="hd-invoice-meta">'+metaLeft+metaRight+'</div><div class="hd-invoice-table-wrap"><table class="hd-invoice-table"><thead><tr><th>S. No</th><th>Particulars</th><th>Quantity</th><th>Unit Price</th><th>Amount (Rs.)</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="hd-invoice-total"><strong>Billed Amount: '+escapeHtml(money(data.total))+'</strong></div></article><div class="hd-invoice-share-row"><button type="button" id="hdInvoiceShareButton" class="btn" onclick="hdInvoiceShare()">WhatsApp</button></div><div class="hd-invoice-share-status" id="hdInvoiceShareStatus"></div>';
     prepareShareImage(data);
   }
   function wrapText(ctx,text,maxWidth){
@@ -6483,13 +6483,13 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
   }
   function prepareShareImage(data){
     var status=document.getElementById("hdInvoiceShareStatus"),button=document.getElementById("hdInvoiceShareButton");
-    if(button)button.disabled=true;if(status)status.textContent="Preparing invoice image…";
+    if(button)button.disabled=true;if(status)status.textContent="";
     loadImage(logoSource()).then(function(logo){
       var canvas=drawInvoiceCanvas(data,logo);
       return new Promise(function(resolve,reject){canvas.toBlob(function(blob){if(blob)resolve(new File([blob],"Happy-Drops-Invoice-"+(data.invoiceNo||"copy")+".png",{type:"image/png"}));else reject(new Error("Could not create the invoice image."))},"image/png")});
     }).then(function(file){
       shareFile=file;var current=document.getElementById("hdInvoiceShareButton");if(current)current.disabled=false;
-      var s=document.getElementById("hdInvoiceShareStatus");if(s)s.textContent="Invoice image is ready to share.";
+      var s=document.getElementById("hdInvoiceShareStatus");if(s)s.textContent="";
     }).catch(function(error){
       shareFile=null;var current=document.getElementById("hdInvoiceShareButton");if(current)current.disabled=false;
       var s=document.getElementById("hdInvoiceShareStatus");if(s)s.textContent=error.message||"Invoice image could not be prepared.";
@@ -6511,25 +6511,17 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     if(!activeInvoice||!shareFile){var ready=document.getElementById("hdInvoiceShareStatus");if(ready)ready.textContent="Invoice image is still preparing. Try again in a moment.";return}
     var phone=whatsappPhone(activeInvoice.mobile);
     var message="Please find attached Happy Drops invoice "+activeInvoice.invoiceNo+".";
-    if(phone){
-      downloadFile(shareFile);
-      var url="https://wa.me/"+encodeURIComponent(phone)+"?text="+encodeURIComponent(message);
-      window.open(url,"_blank");
-      var status=document.getElementById("hdInvoiceShareStatus");
-      if(status)status.textContent="WhatsApp chat opened. Attach the downloaded invoice image before sending.";
-      return;
-    }
     var status=document.getElementById("hdInvoiceShareStatus");
     try{
       if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[shareFile]}))){
         navigator.share({files:[shareFile],title:"Happy Drops invoice",text:message}).then(function(){if(status)status.textContent="Choose WhatsApp and a contact to share the invoice image."}).catch(function(error){
           if(error&&error.name==="AbortError"){if(status)status.textContent="Sharing cancelled.";return}
-          downloadFile(shareFile);if(status)status.textContent="Invoice image downloaded. Open WhatsApp, choose a contact, and attach the image.";
+          downloadFile(shareFile);var fallbackUrl="https://wa.me/"+(phone?encodeURIComponent(phone):"")+"?text="+encodeURIComponent(message);window.open(fallbackUrl,"_blank","noopener,noreferrer");if(status)status.textContent=phone?"Invoice image downloaded and the customer’s WhatsApp chat opened. Attach the image before sending.":"Invoice image downloaded. Choose a WhatsApp contact and attach the image.";
         });
       }else{
-        downloadFile(shareFile);if(status)status.textContent="Invoice image downloaded. Open WhatsApp, choose a contact, and attach the image.";
+        downloadFile(shareFile);var fallbackUrl="https://wa.me/"+(phone?encodeURIComponent(phone):"")+"?text="+encodeURIComponent(message);window.open(fallbackUrl,"_blank","noopener,noreferrer");if(status)status.textContent=phone?"Invoice image downloaded and the customer’s WhatsApp chat opened. Attach the image before sending.":"Invoice image downloaded. Choose a WhatsApp contact and attach the image.";
       }
-    }catch(error){downloadFile(shareFile);if(status)status.textContent="Invoice image downloaded. Open WhatsApp and attach it to a contact."}
+    }catch(error){downloadFile(shareFile);var fallbackUrl="https://wa.me/"+(phone?encodeURIComponent(phone):"")+"?text="+encodeURIComponent(message);window.open(fallbackUrl,"_blank","noopener,noreferrer");if(status)status.textContent=phone?"Invoice image downloaded and the customer’s WhatsApp chat opened. Attach the image before sending.":"Invoice image downloaded. Choose a WhatsApp contact and attach the image."}
   };
   window.hdInvoiceOpenForm=function(){
     if(!allowed("add")){alert("Your login does not have Add access for Invoices.");return}
@@ -6552,7 +6544,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
       var row=await findInvoice(invoiceNo);
       if(!row){if(status)status.textContent="Invoice "+invoiceNo+" was not found in ALL BILLS.";return}
       var data=mapInvoice(row);if(!data.invoiceNo)data.invoiceNo=invoiceNo;
-      renderInvoice(data);if(status)status.textContent="Invoice copy loaded from ALL BILLS.";
+      renderInvoice(data);if(status)status.textContent="";
     }catch(error){
       console.error("Invoice lookup failed",error);
       if(status)status.textContent=error&&error.message?error.message:"Could not load the invoice. Check the internet and spreadsheet sharing.";
@@ -6563,7 +6555,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     activeInvoice=null;shareFile=null;
     try{history.pushState({hdPage:"invoicesPage",hdArgs:[]},"",location.href)}catch(_){}
     var addVisible=allowed("add");
-    document.getElementById("app").innerHTML='<div class="card" id="hdInvoicesRoot"><div class="hd-invoices-heading"><h2>🧾 Invoices</h2><div><button type="button" class="btn secondary" onclick="hdInvoicesGoHome()">🏠 Home</button></div></div>'+(addVisible?'<button type="button" class="btn" style="width:100%;margin-bottom:12px" onclick="hdInvoiceOpenForm()">＋ Add Invoice</button>':'')+'<section class="prod"><b>Invoice Copy</b><div class="hd-invoice-tools"><input id="hdInvoiceNumberInput" type="text" inputmode="numeric" placeholder="Enter invoice number" autocomplete="off" onkeydown="if(event.key===\'Enter\')hdInvoiceSearch()"><button type="button" class="btn" id="hdInvoiceFindButton" onclick="hdInvoiceSearch()">Show Invoice</button></div><div class="hd-invoice-search-status" id="hdInvoiceSearchStatus">Enter an invoice number to view its copy.</div><div id="hdInvoiceResult"></div></section></div>';
+    document.getElementById("app").innerHTML='<div class="card" id="hdInvoicesRoot"><div class="hd-invoices-heading"><h2>🧾 Invoices</h2><div><button type="button" class="btn secondary" onclick="hdInvoicesGoHome()">🏠 Home</button></div></div>'+(addVisible?'<button type="button" class="btn" style="width:100%;margin-bottom:12px" onclick="hdInvoiceOpenForm()">＋ Add Invoice</button>':'')+'<section class="prod"><b>Invoice Copy</b><div class="hd-invoice-tools"><input id="hdInvoiceNumberInput" type="text" inputmode="numeric" placeholder="Enter invoice number" autocomplete="off" onkeydown="if(event.key===\'Enter\')hdInvoiceSearch()"><button type="button" class="btn" id="hdInvoiceFindButton" onclick="hdInvoiceSearch()">Show Invoice</button></div><div class="hd-invoice-search-status" id="hdInvoiceSearchStatus"></div><div id="hdInvoiceResult"></div></section></div>';
   };
   window.hdInvoicesGoHome=function(){
     try{history.replaceState({hdPage:"home",hdArgs:[]},"",location.href)}catch(_){}
