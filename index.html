@@ -881,11 +881,30 @@ async function hdRegisterPushNotifications(){
     }
 
     const registration = await navigator.serviceWorker.ready;
+    const expectedApplicationServerKey = hdUrlBase64ToUint8Array(HD_VAPID_PUBLIC_KEY);
     let subscription = await registration.pushManager.getSubscription();
+    if(subscription){
+      const currentKey = subscription.options?.applicationServerKey;
+      const currentKeyBytes = currentKey ? new Uint8Array(currentKey) : null;
+      const keyMatches = !!currentKeyBytes &&
+        currentKeyBytes.length === expectedApplicationServerKey.length &&
+        currentKeyBytes.every((value, index) => value === expectedApplicationServerKey[index]);
+      if(!keyMatches){
+        const staleEndpoint = subscription.endpoint;
+        await subscription.unsubscribe();
+        const {error: staleDeleteError} = await hdSupabase
+          .from('push_subscriptions')
+          .delete()
+          .eq('user_id', hdSession.user.id)
+          .eq('endpoint', staleEndpoint);
+        if(staleDeleteError) console.warn('Could not remove the old push subscription:', staleDeleteError);
+        subscription = null;
+      }
+    }
     if(!subscription){
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: hdUrlBase64ToUint8Array(HD_VAPID_PUBLIC_KEY)
+        applicationServerKey: expectedApplicationServerKey
       });
     }
 
