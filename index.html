@@ -6198,10 +6198,10 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
       else{ctx.fillStyle="#5f259f";ctx.font="bold 46px Arial,sans-serif";ctx.fillText("PhonePe",450,380)}
       roundedRect(ctx,142,448,616,580,26);ctx.fillStyle="#f7f9fc";ctx.fill();ctx.strokeStyle="#d9e4ef";ctx.lineWidth=3;ctx.stroke();
       ctx.fillStyle="#ffffff";ctx.fillRect(218,488,464,464);ctx.drawImage(qrSource,226,496,448,448);
-      ctx.fillStyle="#12304a";ctx.font="bold 40px Arial,sans-serif";ctx.textAlign="center";
-      var amountText=payment.value===null?"Amount: To be entered":"Amount: ₹"+payment.value.toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2});
-      ctx.fillText(amountText,450,1100);
-      ctx.fillStyle="#475569";ctx.font="27px Arial,sans-serif";ctx.fillText("Note: Please share the screenshot after the payment",450,1164);
+      ctx.textAlign="center";
+      if(payment.value!==null){ctx.fillStyle="#12304a";ctx.font="bold 40px Arial,sans-serif";ctx.fillText("Amount: ₹"+payment.value.toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2}),450,1100)}
+      
+      ctx.fillStyle="#475569";ctx.font="27px Arial,sans-serif";ctx.fillText("Note: Please share the screenshot after the payment",450,payment.value===null?1110:1164);
       return canvas;
     });
   }
