@@ -3726,6 +3726,7 @@ function manageLoginAccess(){
     {key:"transactions",label:"🧾 Transactions",onclick:"transactionsPage()"},
     {key:"backwash",label:"🔄 Backwash",onclick:"backwash()"},
     {key:"phonepe",label:"💜 PhonePe",onclick:"phonepePage()"},
+    {key:"invoices",label:"🧾 Invoices",onclick:"invoicesPage()"},
     {key:"owner",label:"👑 Owner",onclick:"owner()"}
   ];
   var DEFAULT_ORDER=HOME_ITEMS.map(function(item){return item.key});
@@ -3740,7 +3741,7 @@ function manageLoginAccess(){
   function persistOrder(){homePageOrder=normalizeOrder(homePageOrder);homePageOrderUpdatedAt=new Date().toISOString();if(typeof saved!=="undefined"){saved=saved||{};saved.homePageOrder=homePageOrder.slice();saved.homePageOrderUpdatedAt=homePageOrderUpdatedAt;try{var json=JSON.stringify(saved);localStorage.setItem("happyDropsManagerV12",json);localStorage.setItem("happyDropsManagerV9",json)}catch(_){}}if(typeof window.hdQueueStaffAttendanceSync==="function")window.hdQueueStaffAttendanceSync();ensureDrawerLinks()}
   function buttonKey(button){var key=button.getAttribute("data-home-key");if(key)return key;var click=String(button.getAttribute("onclick")||"").toLowerCase();if(click.indexOf("dealers()")>=0)return "dealers";if(click.indexOf("rentals()")>=0)return "rentals";if(click.indexOf("orders()")>=0||click.indexOf("window.open")>=0)return "orders";if(click.indexOf("stock()")>=0)return "stock";if(click.indexOf("money()")>=0)return "money";if(click.indexOf("attendance()")>=0)return "attendance";if(click.indexOf("salespage()")>=0)return "sales";if(click.indexOf("transactionspage()")>=0)return "transactions";if(click.indexOf("phonepepage()")>=0)return "phonepe";if(click.indexOf("owner()")>=0)return "owner";return ""}
   function applyHomeButtons(){var grid=document.querySelector(".home-grid");if(!grid)return;grid.style.setProperty("display","grid","important");grid.style.setProperty("grid-template-columns","repeat(3,minmax(0,1fr))","important");grid.style.setProperty("gap","6px","important");var heading=grid.parentElement&&grid.parentElement.querySelector("h3");if(heading)heading.textContent="🏠 Home";var buttons={};Array.from(grid.querySelectorAll("button")).forEach(function(button){var key=buttonKey(button);if(key){button.setAttribute("data-home-key",key);buttons[key]=button}});HOME_ITEMS.forEach(function(item){if(buttons[item.key])return;var button=document.createElement("button");button.type="button";button.className="btn secondary";button.setAttribute("onclick",item.onclick);button.setAttribute("data-home-key",item.key);button.textContent=item.label;buttons[item.key]=button});normalizeOrder(homePageOrder).forEach(function(key){if(buttons[key])grid.appendChild(buttons[key])});Object.keys(buttons).forEach(function(key){buttons[key].style.display=pageAllowed(key)?"":"none"})}
-  function ensureDrawerLinks(){var side=document.querySelector("#drawer .side");if(!side)return;var actions={dealers:"dealers()",rentals:"rentals()",orders:"orders()",stock:"stock()",money:"money()",attendance:"attendance()",sales:"salesPage()",transactions:"transactionsPage()",backwash:"backwash()",phonepe:"phonepePage()",owner:"owner()"},nodes={};HOME_ITEMS.forEach(function(item){var node=side.querySelector('[data-home-drawer="'+item.key+'"]');if(!node){var action=actions[item.key];node=Array.from(side.querySelectorAll(".nav")).find(function(candidate){return !candidate.hasAttribute("data-home-drawer")&&String(candidate.getAttribute("onclick")||"").indexOf(action)>=0});}if(!node){node=document.createElement("div");node.className="nav";node.textContent=item.label;node.setAttribute("onclick",actions[item.key]||item.onclick||"");side.appendChild(node)}node.setAttribute("data-home-drawer",item.key);node.style.display=pageAllowed(item.key)?"":"none";nodes[item.key]=node});var cursor=side.querySelector('.nav[onclick="home()"]')||side.querySelector(".hd-drawer-brand");normalizeOrder(homePageOrder).forEach(function(key){var node=nodes[key];if(!node||!cursor||node===cursor)return;var next=cursor.nextElementSibling;if(next!==node)side.insertBefore(node,next);cursor=node})}
+  function ensureDrawerLinks(){var side=document.querySelector("#drawer .side");if(!side)return;var actions={dealers:"dealers()",rentals:"rentals()",orders:"orders()",stock:"stock()",money:"money()",attendance:"attendance()",sales:"salesPage()",transactions:"transactionsPage()",backwash:"backwash()",phonepe:"phonepePage()",invoices:"invoicesPage()",owner:"owner()"},nodes={};HOME_ITEMS.forEach(function(item){var node=side.querySelector('[data-home-drawer="'+item.key+'"]');if(!node){var action=actions[item.key];node=Array.from(side.querySelectorAll(".nav")).find(function(candidate){return !candidate.hasAttribute("data-home-drawer")&&String(candidate.getAttribute("onclick")||"").indexOf(action)>=0});}if(!node){node=document.createElement("div");node.className="nav";node.textContent=item.label;node.setAttribute("onclick",actions[item.key]||item.onclick||"");side.appendChild(node)}node.setAttribute("data-home-drawer",item.key);node.style.display=pageAllowed(item.key)?"":"none";nodes[item.key]=node});var cursor=side.querySelector('.nav[onclick="home()"]')||side.querySelector(".hd-drawer-brand");normalizeOrder(homePageOrder).forEach(function(key){var node=nodes[key];if(!node||!cursor||node===cursor)return;var next=cursor.nextElementSibling;if(next!==node)side.insertBefore(node,next);cursor=node})}
   function applyHomeEnhancements(){ensureDrawerLinks();applyHomeButtons()}
 var homeOrderPointerState=null;
 function manageHomeScreenOrder(){const rowsHtml=normalizeOrder(homePageOrder).map(function(key){const item=HOME_ITEMS.find(function(entry){return entry.key===key});return '<div class="prod hd-home-order-row" data-home-order-key="'+key+'" style="display:flex;align-items:center;gap:12px;margin:7px 0;padding:10px"><span class="hd-home-order-handle" onpointerdown="hdHomeOrderPointerDown(event,this)" aria-label="Hold and drag to reorder" style="font-size:24px;line-height:1;cursor:grab;touch-action:none;user-select:none;padding:4px 8px;border-radius:8px;background:#edf3f7">⠿</span><b style="flex:1">'+(item?item.label:key)+'</b></div>'}).join('');document.getElementById('app').innerHTML='<style>.hd-home-order-row{transition:transform .12s,box-shadow .12s}.hd-home-order-row.is-dragging{opacity:.72;box-shadow:0 8px 22px #17324d33;border-color:#2588c7}</style><div class="card" style="max-width:700px;margin:12px auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🏠 Change Home Screen Order</h2><button class="btn secondary" onclick="ownerDashboard()">← Owner</button></div><p class="small">Hold the ⠿ handle and drag a page up or down. The order saves automatically.</p><div id="hdHomeOrderRows">'+rowsHtml+'</div><div id="hdHomeOrderStatus" class="small" style="color:#16803c;font-weight:700;margin-top:8px"></div></div>';}
@@ -5435,7 +5436,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
   var PAGE_LIST=[
     ["dealers","Dealers"],["rentals","BT/CC Rentals"],["orders","Orders"],
     ["stock","Stock"],["money","Calculator"],["attendance","Staff Attendance"],
-    ["sales","Sales"],["transactions","Transactions"],["phonepe","PhonePe"],["backwash","Backwash"]
+    ["sales","Sales"],["transactions","Transactions"],["phonepe","PhonePe"],["invoices","Invoices"],["backwash","Backwash"]
   ];
   var PERMS=["view","add","edit","delete"],pendingClicks=new WeakSet(),replayedClick=null,toastTimer=null,cloudReadyAt=0,cloudCheckPromise=null;
   function clone(value){try{return JSON.parse(JSON.stringify(value))}catch(_){return value}}
@@ -6249,6 +6250,333 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     observer.observe(app,{childList:true,subtree:true});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watchPage,{once:true});else watchPage();
+})();
+</script>
+
+<style id="hdInvoicesPageStyleV1">
+#hdInvoicesRoot{max-width:920px;margin:12px auto;padding:clamp(12px,3vw,20px)}
+.hd-invoices-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.hd-invoices-heading h2{margin:2px 0;color:#17324d}
+.hd-invoice-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 14px}
+.hd-invoice-tools input{min-width:0;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #b9cbd9;border-radius:10px;font-size:16px}
+.hd-invoice-search-status{min-height:20px;margin:7px 0;color:#5d7385;font-size:13px;font-weight:600}
+.hd-invoice-paper{max-width:760px;margin:12px auto;padding:clamp(14px,3vw,26px);background:#fff;border:1px solid #cbd6df;border-radius:10px;color:#182b3b;box-shadow:0 4px 16px #19334a12}
+.hd-invoice-paper-head{position:relative;text-align:center;border-bottom:2px solid #23384b;padding:6px 8px 12px}
+.hd-invoice-recipient{position:absolute;right:4px;top:0;font-size:10px;font-weight:700;color:#4b5964}
+.hd-invoice-brandrow{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px auto}
+.hd-invoice-logo{width:62px;height:62px;object-fit:contain}
+.hd-invoice-brandname{font-size:clamp(22px,5vw,32px);font-weight:900;letter-spacing:.3px;color:#0754cc}
+.hd-invoice-company{font-size:13px;font-weight:800;margin-top:2px}
+.hd-invoice-company small{display:block;font-size:10px;font-weight:500;line-height:1.4;margin-top:3px}
+.hd-invoice-title{display:flex;justify-content:space-between;align-items:center;margin:12px 0;font-size:17px;font-weight:800;text-decoration:underline}
+.hd-invoice-meta{display:grid;grid-template-columns:1fr 1fr;border:1px solid #243746;margin:8px 0 12px}
+.hd-invoice-meta-col{padding:7px 9px;min-width:0}
+.hd-invoice-meta-col+.hd-invoice-meta-col{border-left:1px solid #243746}
+.hd-invoice-meta-line{display:grid;grid-template-columns:minmax(92px,auto) 8px minmax(0,1fr);gap:4px;margin:4px 0;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.hd-invoice-meta-line b{font-weight:800}
+.hd-invoice-table-wrap{overflow-x:auto}
+.hd-invoice-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.hd-invoice-table th,.hd-invoice-table td{border:1px solid #243746;padding:7px 5px;text-align:center;overflow-wrap:anywhere}
+.hd-invoice-table th{font-weight:800;background:#f1f4f7}
+.hd-invoice-table td:nth-child(2){text-align:left}
+.hd-invoice-table th:nth-child(1){width:8%}.hd-invoice-table th:nth-child(2){width:42%}.hd-invoice-table th:nth-child(3){width:15%}.hd-invoice-table th:nth-child(4){width:16%}.hd-invoice-table th:nth-child(5){width:19%}
+.hd-invoice-total{display:flex;justify-content:flex-end;margin:12px 0 4px}
+.hd-invoice-total strong{padding:9px 12px;border:1px solid #243746;font-size:14px}
+.hd-invoice-share-row{display:flex;justify-content:center;margin:12px 0 2px}
+.hd-invoice-share-row .btn{background:#168b4b;color:#fff;border-color:#168b4b;min-width:min(100%,280px)}
+.hd-invoice-share-row .btn:disabled{opacity:.65}
+.hd-invoice-share-status{min-height:20px;margin:6px 0 0;text-align:center;color:#50697d;font-size:12px;font-weight:600}
+.hd-invoice-form-modal{position:fixed;inset:0;z-index:24000;display:flex;align-items:center;justify-content:center;padding:10px;background:#10283dcc}
+.hd-invoice-form-dialog{display:flex;flex-direction:column;width:min(940px,100%);height:min(94dvh,900px);background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 55px #06152277}
+.hd-invoice-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#087fbd;color:#fff}
+.hd-invoice-form-head h3{margin:0;font-size:17px}
+.hd-invoice-form-close{width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#17324d;font-size:25px;font-weight:800;cursor:pointer}
+.hd-invoice-form-hint{padding:8px 12px;background:#f0f7fc;color:#39566d;font-size:12px}
+.hd-invoice-form-frame{width:100%;flex:1;min-height:0;border:0;background:#f7f8fa}
+.hd-invoice-form-open{padding:9px 12px;text-align:center;border-top:1px solid #e1e8ee}
+.hd-invoice-form-open a{font-weight:700;color:#087fbd}
+@media(max-width:520px){#hdInvoicesRoot{margin:7px auto;padding:10px}.hd-invoice-meta{grid-template-columns:1fr}.hd-invoice-meta-col+.hd-invoice-meta-col{border-left:0;border-top:1px solid #243746}.hd-invoice-table{font-size:10px}.hd-invoice-table th,.hd-invoice-table td{padding:6px 3px}.hd-invoice-recipient{font-size:8px}.hd-invoice-paper-head{padding-top:12px}}
+@media print{body *{visibility:hidden!important}#hdInvoicePaper,#hdInvoicePaper *{visibility:visible!important}#hdInvoicePaper{position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;border:0;box-shadow:none}}
+</style>
+<script id="hdInvoicesPageScriptV1">
+(function(){
+  "use strict";
+  var SHEET_ID="1yFfO7ttoS-Mcyck5rY9noTQZQsXlF-Kjt8QSZ3lfcL8";
+  var FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLScNUJ2-lo52gkrmuXPsrtRCBENOZW6sC2UTw7yZN3nXHkiq4g/viewform";
+  var activeInvoice=null,shareFile=null,querySequence=0;
+  function allowed(action){
+    if(typeof window.hdEmployeePageAllowed==="function"&&!window.hdEmployeePageAllowed("invoices"))return false;
+    return typeof window.hdEmployeeActionAllowed!=="function"||window.hdEmployeeActionAllowed("invoices",action||"view");
+  }
+  function escapeHtml(value){
+    return String(value==null?"":value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]});
+  }
+  function norm(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+  function niceDate(value){
+    var text=String(value==null?"":value).trim();
+    var m=text.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/);
+    if(m)return String(Number(m[3])).padStart(2,"0")+"/"+String(Number(m[2])+1).padStart(2,"0")+"/"+m[1];
+    m=text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(m)return m[3]+"/"+m[2]+"/"+m[1];
+    return text;
+  }
+  function number(value){
+    if(typeof value==="number")return Number.isFinite(value)?value:0;
+    var n=Number(String(value==null?"":value).replace(/[₹,\s]/g,""));
+    return Number.isFinite(n)?n:0;
+  }
+  function money(value){return "₹"+number(value).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2})}
+  function field(data,names){
+    for(var i=0;i<names.length;i++){var key=norm(names[i]);if(Object.prototype.hasOwnProperty.call(data,key)&&data[key]!==""&&data[key]!=null)return data[key]}
+    return "";
+  }
+  function readCell(row,index){
+    var cell=row&&row.c&&row.c[index];if(!cell)return "";
+    if(cell.f!==undefined&&cell.f!==null&&cell.f!=="")return cell.f;
+    return cell.v==null?"":cell.v;
+  }
+  function responseData(response){
+    if(!response||response.status!=="ok"||!response.table)throw new Error("Google Sheets did not return invoice data.");
+    var cols=response.table.cols||[],rows=response.table.rows||[];
+    return rows.map(function(row){var data={};cols.forEach(function(col,index){var label=col.label||col.id||String.fromCharCode(65+index);data[norm(label)]=readCell(row,index)});return data});
+  }
+  function querySheet(query){
+    return new Promise(function(resolve,reject){
+      var callback="hdInvoiceQueryCallback"+(++querySequence)+"_"+Date.now();
+      var script=document.createElement("script"),finished=false;
+      var timer=setTimeout(function(){finish(new Error("Invoice lookup timed out. Check your internet connection and sheet access."))},15000);
+      function finish(error,value){
+        if(finished)return;finished=true;clearTimeout(timer);script.remove();
+        try{delete window[callback]}catch(_){window[callback]=undefined}
+        if(error)reject(error);else resolve(value);
+      }
+      window[callback]=function(response){
+        try{if(!response||response.status!=="ok")throw new Error((response&&response.errors&&response.errors[0]&&response.errors[0].message)||"Could not read the ALL BILLS sheet.");finish(null,responseData(response))}
+        catch(error){finish(error)}
+      };
+      script.onerror=function(){finish(new Error("Could not connect to ALL BILLS. Check that the invoice spreadsheet is shared for viewing and try again."))};
+      var params=new URLSearchParams();
+      params.set("sheet","ALL BILLS");params.set("headers","1");params.set("tq",query);params.set("tqx","out:json;responseHandler:"+callback);
+      script.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?"+params.toString();
+      document.head.appendChild(script);
+    });
+  }
+  async function findInvoice(invoiceNo){
+    var digits=/^\d+$/.test(invoiceNo),quoted="'"+invoiceNo.replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";
+    var queries=digits?["select * where A = "+invoiceNo,"select * where A = "+quoted]:["select * where A = "+quoted];
+    var lastError=null;
+    for(var i=0;i<queries.length;i++){try{var rows=await querySheet(queries[i]);if(rows.length)return rows[0]}catch(error){lastError=error}}
+    if(lastError)throw lastError;
+    return null;
+  }
+  function collectProducts(data){
+    var products=[];
+    for(var i=1;i<=12;i++){
+      var product=field(data,["Product "+i,"Product"+i]);
+      var qty=field(data,["Quantity "+i,"Quantity"+i,"Qty "+i,"Qty"+i]);
+      var price=field(data,["Price "+i,"Price"+i,"Unit Price "+i,"UnitPrice"+i]);
+      if(String(product||"").trim()){var q=number(qty),p=number(price);products.push({name:String(product).trim(),quantity:q,price:p,amount:q*p})}
+    }
+    return products;
+  }
+  function mapInvoice(raw){
+    var products=collectProducts(raw),sum=products.reduce(function(total,item){return total+item.amount},0);
+    var total=field(raw,["Billed Amount","Billed Amount Rs","Total Amount","Invoice Total"]);
+    return {
+      invoiceNo:String(field(raw,["Invoice No","Invoice Number","InvoiceNo"])||""),
+      orderId:String(field(raw,["Order ID","OrderId"])||""),
+      date:niceDate(field(raw,["Date","Invoice Date"])||""),
+      billingStart:niceDate(field(raw,["Billing Start Date","Billing Start","Billing Period Start"])||""),
+      billingEnd:niceDate(field(raw,["Billing End Date","Billing End","Billing Period End"])||""),
+      name:String(field(raw,["Name","Customer Name"])||""),
+      mobile:String(field(raw,["Mobile Number","Mobile No","Phone Number","Mobile"])||""),
+      address:String(field(raw,["Address","Delivery Address"])||""),
+      deliveryBy:String(field(raw,["Delivery By","Delivered By"])||""),
+      products:products,
+      total:total!==""?number(total):sum
+    };
+  }
+  function logoSource(){
+    var node=document.querySelector(".hd-header-logo")||document.querySelector(".hd-logo-img")||document.querySelector(".home-brand-logo");
+    return node?(node.currentSrc||node.src||""):"";
+  }
+  function renderInvoice(data){
+    activeInvoice=data;shareFile=null;
+    var result=document.getElementById("hdInvoiceResult");if(!result)return;
+    var logo=logoSource(),rows=data.products.map(function(item,index){
+      return "<tr><td>"+(index+1)+"</td><td>"+escapeHtml(item.name)+"</td><td>"+escapeHtml(item.quantity||"")+"</td><td>"+escapeHtml(item.price||"")+"</td><td>"+escapeHtml(money(item.amount))+"</td></tr>";
+    }).join("");
+    if(!rows)rows='<tr><td colspan="5">No product lines found for this invoice.</td></tr>';
+    var period=[data.billingStart,data.billingEnd].filter(Boolean).join(" to ");
+    var metaLeft='<div class="hd-invoice-meta-col"><div class="hd-invoice-meta-line"><b>Invoice No</b><span>:</span><span>'+escapeHtml(data.invoiceNo)+'</span></div><div class="hd-invoice-meta-line"><b>Invoice Date</b><span>:</span><span>'+escapeHtml(data.date)+'</span></div><div class="hd-invoice-meta-line"><b>Billing Period</b><span>:</span><span>'+escapeHtml(period)+'</span></div><div class="hd-invoice-meta-line"><b>Delivery By</b><span>:</span><span>'+escapeHtml(data.deliveryBy)+'</span></div></div>';
+    var metaRight='<div class="hd-invoice-meta-col"><div class="hd-invoice-meta-line"><b>Name</b><span>:</span><span>'+escapeHtml(data.name)+'</span></div><div class="hd-invoice-meta-line"><b>Mobile No</b><span>:</span><span>'+escapeHtml(data.mobile)+'</span></div><div class="hd-invoice-meta-line"><b>Address</b><span>:</span><span>'+escapeHtml(data.address)+'</span></div></div>';
+    result.innerHTML='<article class="hd-invoice-paper" id="hdInvoicePaper"><div class="hd-invoice-paper-head"><span class="hd-invoice-recipient">Original for Recipient</span><div class="hd-invoice-brandrow">'+(logo?'<img class="hd-invoice-logo" src="'+escapeHtml(logo)+'" alt="Happy Drops">':'')+'<div class="hd-invoice-brandname">HAPPY DROPS</div></div><div class="hd-invoice-company">SRI CHAITANYA AQUA PRODUCTS<small>GSTIN: 37AIOPB2737R1ZN (Composition Dealer) · FSSAI: 1012307000004<br>#12/204/1, Bharathamatha Center, Tadepalli, Guntur (Dt), Andhra Pradesh, 522501.<br>Cell: 8367234777, 7893234777 · E-mail: happydropscare@gmail.com</small></div></div><div class="hd-invoice-title"><span>Bill of Supply</span></div><div class="hd-invoice-meta">'+metaLeft+metaRight+'</div><div class="hd-invoice-table-wrap"><table class="hd-invoice-table"><thead><tr><th>S. No</th><th>Particulars</th><th>Quantity</th><th>Unit Price</th><th>Amount (Rs.)</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="hd-invoice-total"><strong>Billed Amount: '+escapeHtml(money(data.total))+'</strong></div></article><div class="hd-invoice-share-row"><button type="button" id="hdInvoiceShareButton" class="btn" onclick="hdInvoiceShare()">Share on WhatsApp</button></div><div class="hd-invoice-share-status" id="hdInvoiceShareStatus">Preparing invoice image…</div>';
+    prepareShareImage(data);
+  }
+  function wrapText(ctx,text,maxWidth){
+    var words=String(text||"").split(/\s+/),lines=[],line="";
+    words.forEach(function(word){var test=line?line+" "+word:word;if(line&&ctx.measureText(test).width>maxWidth){lines.push(line);line=word}else line=test});
+    if(line)lines.push(line);return lines;
+  }
+  function drawInvoiceCanvas(data,logo){
+    var rowHeight=54,rows=Math.max(1,data.products.length),canvas=document.createElement("canvas");
+    canvas.width=1240;canvas.height=940+rows*rowHeight;
+    var ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);ctx.strokeStyle="#243746";ctx.lineWidth=2;
+    ctx.fillStyle="#485967";ctx.font="bold 16px Arial";ctx.textAlign="right";ctx.fillText("Original for Recipient",W-70,42);
+    if(logo&&logo.naturalWidth){var scale=Math.min(132/logo.naturalWidth,132/logo.naturalHeight),lw=logo.naturalWidth*scale,lh=logo.naturalHeight*scale;ctx.drawImage(logo,72,58+(132-lh)/2,lw,lh)}
+    ctx.textAlign="left";ctx.fillStyle="#0754cc";ctx.font="bold 52px Arial";ctx.fillText("HAPPY DROPS",230,107);
+    ctx.fillStyle="#172b3b";ctx.font="bold 21px Arial";ctx.fillText("SRI CHAITANYA AQUA PRODUCTS",230,139);
+    ctx.textAlign="center";ctx.font="16px Arial";ctx.fillStyle="#34485a";
+    ctx.fillText("GSTIN: 37AIOPB2737R1ZN (Composition Dealer)  ·  FSSAI: 1012307000004",W/2,177);
+    ctx.fillText("#12/204/1, Bharathamatha Center, Tadepalli, Guntur (Dt), Andhra Pradesh, 522501.",W/2,202);
+    ctx.fillText("Cell: 8367234777, 7893234777  ·  E-mail: happydropscare@gmail.com",W/2,227);
+    ctx.beginPath();ctx.moveTo(60,250);ctx.lineTo(W-60,250);ctx.stroke();
+    ctx.textAlign="left";ctx.fillStyle="#172b3b";ctx.font="bold 26px Arial";ctx.fillText("Bill of Supply",70,292);
+    var boxY=310,boxH=232,mid=W/2;
+    ctx.strokeRect(60,boxY,W-120,boxH);ctx.beginPath();ctx.moveTo(mid,boxY);ctx.lineTo(mid,boxY+boxH);ctx.stroke();
+    function meta(label,value,x,y,max){
+      ctx.textAlign="left";ctx.fillStyle="#172b3b";ctx.font="bold 18px Arial";ctx.fillText(label,x,y);
+      ctx.font="18px Arial";var vx=x+150,lines=wrapText(ctx,String(value||"—"),max-155);
+      lines.slice(0,3).forEach(function(line,index){ctx.fillText(line,vx,y+index*23)});
+    }
+    var period=[data.billingStart,data.billingEnd].filter(Boolean).join(" to ");
+    meta("Invoice No",data.invoiceNo,78,348,mid-80);
+    meta("Invoice Date",data.date,78,394,mid-80);
+    meta("Billing Period",period,78,440,mid-80);
+    meta("Delivery By",data.deliveryBy,78,486,mid-80);
+    meta("Name",data.name,mid+18,348,mid-80);
+    meta("Mobile No",data.mobile,mid+18,394,mid-80);
+    meta("Address",data.address,mid+18,440,mid-80);
+    var tableY=574,tableX=60,tableW=W-120,headerH=48,rowH=rowHeight;
+    var widths=[75,520,170,190,165],labels=["S. No","Particulars","Quantity","Unit Price","Amount (Rs.)"],x=tableX;
+    ctx.fillStyle="#eef2f5";ctx.fillRect(tableX,tableY,tableW,headerH);
+    ctx.font="bold 17px Arial";ctx.textAlign="center";ctx.fillStyle="#172b3b";
+    for(var c=0;c<widths.length;c++){ctx.fillText(labels[c],x+widths[c]/2,tableY+30);x+=widths[c]}
+    var renderRows=data.products.length?data.products:[{name:"",quantity:"",price:"",amount:0}];
+    ctx.font="17px Arial";ctx.lineWidth=1.5;ctx.strokeStyle="#243746";
+    renderRows.forEach(function(item,index){
+      var y=tableY+headerH+index*rowH;x=tableX;
+      var values=[String(index+1),String(item.name||""),String(item.quantity||""),String(item.price||""),money(item.amount)];
+      for(var c=0;c<values.length;c++){
+        var max=widths[c]-14,lines=wrapText(ctx,values[c],max);ctx.textAlign=c===1?"left":"center";
+        if(c===1){ctx.fillText(lines[0]||"",x+8,y+27);if(lines[1])ctx.fillText(lines[1],x+8,y+46)}else ctx.fillText(values[c],x+widths[c]/2,y+33);
+        x+=widths[c];
+      }
+    });
+    var tableBottom=tableY+headerH+renderRows.length*rowH;
+    ctx.strokeRect(tableX,tableY,tableW,tableBottom-tableY);
+    x=tableX;for(var v=0;v<widths.length-1;v++){x+=widths[v];ctx.beginPath();ctx.moveTo(x,tableY);ctx.lineTo(x,tableBottom);ctx.stroke()}
+    for(var r=0;r<=renderRows.length;r++){var yy=tableY+headerH+r*rowH;ctx.beginPath();ctx.moveTo(tableX,yy);ctx.lineTo(tableX+tableW,yy);ctx.stroke()}
+    var totalY=tableBottom+22;
+    ctx.strokeRect(W-430,totalY,370,58);ctx.textAlign="left";ctx.font="bold 20px Arial";ctx.fillStyle="#172b3b";ctx.fillText("Billed Amount:",W-414,totalY+37);
+    ctx.textAlign="right";ctx.fillText(money(data.total),W-78,totalY+37);
+    ctx.strokeRect(60,28,W-120,H-56);
+    return canvas;
+  }
+  function loadImage(src){
+    return new Promise(function(resolve){
+      if(!src){resolve(null);return}
+      var image=new Image();image.onload=function(){resolve(image)};image.onerror=function(){resolve(null)};image.src=src;
+      if(image.complete&&image.naturalWidth)resolve(image);
+    });
+  }
+  function prepareShareImage(data){
+    var status=document.getElementById("hdInvoiceShareStatus"),button=document.getElementById("hdInvoiceShareButton");
+    if(button)button.disabled=true;if(status)status.textContent="Preparing invoice image…";
+    loadImage(logoSource()).then(function(logo){
+      var canvas=drawInvoiceCanvas(data,logo);
+      return new Promise(function(resolve,reject){canvas.toBlob(function(blob){if(blob)resolve(new File([blob],"Happy-Drops-Invoice-"+(data.invoiceNo||"copy")+".png",{type:"image/png"}));else reject(new Error("Could not create the invoice image."))},"image/png")});
+    }).then(function(file){
+      shareFile=file;var current=document.getElementById("hdInvoiceShareButton");if(current)current.disabled=false;
+      var s=document.getElementById("hdInvoiceShareStatus");if(s)s.textContent="Invoice image is ready to share.";
+    }).catch(function(error){
+      shareFile=null;var current=document.getElementById("hdInvoiceShareButton");if(current)current.disabled=false;
+      var s=document.getElementById("hdInvoiceShareStatus");if(s)s.textContent=error.message||"Invoice image could not be prepared.";
+    });
+  }
+  function downloadFile(file){
+    var url=URL.createObjectURL(file),link=document.createElement("a");
+    link.href=url;link.download=file.name||"Happy-Drops-Invoice.png";document.body.appendChild(link);link.click();link.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},60000);
+  }
+  function whatsappPhone(raw){
+    var digits=String(raw||"").replace(/\D/g,"");
+    while(digits.charAt(0)==="0"&&digits.length>10)digits=digits.slice(1);
+    if(digits.length===10)return "91"+digits;
+    if(digits.length===12&&digits.indexOf("91")===0)return digits;
+    return digits.length>=10&&digits.length<=15?digits:"";
+  }
+  window.hdInvoiceShare=function(){
+    if(!activeInvoice||!shareFile){var ready=document.getElementById("hdInvoiceShareStatus");if(ready)ready.textContent="Invoice image is still preparing. Try again in a moment.";return}
+    var phone=whatsappPhone(activeInvoice.mobile);
+    var message="Please find attached Happy Drops invoice "+activeInvoice.invoiceNo+".";
+    if(phone){
+      downloadFile(shareFile);
+      var url="https://wa.me/"+encodeURIComponent(phone)+"?text="+encodeURIComponent(message);
+      window.open(url,"_blank");
+      var status=document.getElementById("hdInvoiceShareStatus");
+      if(status)status.textContent="WhatsApp chat opened. Attach the downloaded invoice image before sending.";
+      return;
+    }
+    var status=document.getElementById("hdInvoiceShareStatus");
+    try{
+      if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[shareFile]}))){
+        navigator.share({files:[shareFile],title:"Happy Drops invoice",text:message}).then(function(){if(status)status.textContent="Choose WhatsApp and a contact to share the invoice image."}).catch(function(error){
+          if(error&&error.name==="AbortError"){if(status)status.textContent="Sharing cancelled.";return}
+          downloadFile(shareFile);if(status)status.textContent="Invoice image downloaded. Open WhatsApp, choose a contact, and attach the image.";
+        });
+      }else{
+        downloadFile(shareFile);if(status)status.textContent="Invoice image downloaded. Open WhatsApp, choose a contact, and attach the image.";
+      }
+    }catch(error){downloadFile(shareFile);if(status)status.textContent="Invoice image downloaded. Open WhatsApp and attach it to a contact."}
+  };
+  window.hdInvoiceOpenForm=function(){
+    if(!allowed("add")){alert("Your login does not have Add access for Invoices.");return}
+    var old=document.getElementById("hdInvoiceFormModal");if(old)old.remove();
+    var modal=document.createElement("div");modal.className="hd-invoice-form-modal";modal.id="hdInvoiceFormModal";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-label","Google Invoice Form");
+    modal.innerHTML='<div class="hd-invoice-form-dialog"><div class="hd-invoice-form-head"><h3>＋ Add Invoice</h3><button type="button" class="hd-invoice-form-close" aria-label="Close invoice form" onclick="hdInvoiceCloseForm()">×</button></div><div class="hd-invoice-form-hint">Submit the form, then close it and enter the invoice number below to view the invoice copy.</div><iframe class="hd-invoice-form-frame" title="Google Invoice Form" src="'+FORM_URL+'?embedded=true" loading="eager"></iframe><div class="hd-invoice-form-open"><a href="'+FORM_URL+'" target="_blank" rel="noopener">Open the form in a new tab</a></div></div>';
+    modal.addEventListener("click",function(event){if(event.target===modal)window.hdInvoiceCloseForm()});
+    document.body.appendChild(modal);
+  };
+  window.hdInvoiceCloseForm=function(){var modal=document.getElementById("hdInvoiceFormModal");if(modal)modal.remove()};
+  window.hdInvoiceSearch=async function(){
+    if(!allowed("view")){alert("Your login does not have View access for Invoices.");return}
+    var input=document.getElementById("hdInvoiceNumberInput"),status=document.getElementById("hdInvoiceSearchStatus"),result=document.getElementById("hdInvoiceResult");
+    var invoiceNo=String(input&&input.value||"").trim();
+    if(!invoiceNo){if(status)status.textContent="Enter an invoice number.";if(result)result.innerHTML="";return}
+    if(status)status.textContent="Looking up invoice "+invoiceNo+" in ALL BILLS…";
+    if(result)result.innerHTML="";
+    var button=document.getElementById("hdInvoiceFindButton");if(button)button.disabled=true;
+    try{
+      var row=await findInvoice(invoiceNo);
+      if(!row){if(status)status.textContent="Invoice "+invoiceNo+" was not found in ALL BILLS.";return}
+      var data=mapInvoice(row);if(!data.invoiceNo)data.invoiceNo=invoiceNo;
+      renderInvoice(data);if(status)status.textContent="Invoice copy loaded from ALL BILLS.";
+    }catch(error){
+      console.error("Invoice lookup failed",error);
+      if(status)status.textContent=error&&error.message?error.message:"Could not load the invoice. Check the internet and spreadsheet sharing.";
+    }finally{if(button)button.disabled=false}
+  };
+  window.invoicesPage=function(){
+    if(!allowed("view")){alert("The Owner has not given your account access to Invoices.");return}
+    activeInvoice=null;shareFile=null;
+    try{history.pushState({hdPage:"invoicesPage",hdArgs:[]},"",location.href)}catch(_){}
+    var addVisible=allowed("add");
+    document.getElementById("app").innerHTML='<div class="card" id="hdInvoicesRoot"><div class="hd-invoices-heading"><h2>🧾 Invoices</h2><div><button type="button" class="btn secondary" onclick="hdInvoicesGoHome()">🏠 Home</button></div></div>'+(addVisible?'<button type="button" class="btn" style="width:100%;margin-bottom:12px" onclick="hdInvoiceOpenForm()">＋ Add Invoice</button>':'')+'<section class="prod"><b>Invoice Copy</b><div class="hd-invoice-tools"><input id="hdInvoiceNumberInput" type="text" inputmode="numeric" placeholder="Enter invoice number" autocomplete="off" onkeydown="if(event.key===\'Enter\')hdInvoiceSearch()"><button type="button" class="btn" id="hdInvoiceFindButton" onclick="hdInvoiceSearch()">Show Invoice</button></div><div class="hd-invoice-search-status" id="hdInvoiceSearchStatus">Enter an invoice number to view its copy.</div><div id="hdInvoiceResult"></div></section></div>';
+  };
+  window.hdInvoicesGoHome=function(){
+    try{history.replaceState({hdPage:"home",hdArgs:[]},"",location.href)}catch(_){}
+    home();
+  };
+  function handleInvoiceBack(event){
+    if(!document.getElementById("hdInvoicesRoot"))return;
+    if(event){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation()}
+    window.hdInvoicesGoHome();
+  }
+  window.addEventListener("popstate",function(){if(document.getElementById("hdInvoicesRoot"))window.hdInvoicesGoHome()},true);
+  document.addEventListener("backbutton",handleInvoiceBack,true);
+  document.addEventListener("keydown",function(event){if(event.key==="Escape"||event.key==="Back"||event.key==="GoBack"||event.keyCode===4)handleInvoiceBack(event)},true);
 })();
 </script>
 </body></html>
