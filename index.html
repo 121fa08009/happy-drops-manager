@@ -6076,5 +6076,180 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
   if(typeof saved!=="undefined"&&saved){saved.loginAccessMembers=loginAccessMembers;persistSharedState()}
 })();
 </script>
+
+<style id="hdPhonePeWhatsAppShareStylesV1">
+#hdPhonePeShareWhatsApp{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:16px 0 4px;padding:10px 16px;border:0;border-radius:12px;background:#168b4b;color:#fff;font-family:inherit;font-size:16px;line-height:1.2;font-weight:700;box-shadow:0 3px 9px rgba(22,139,75,.2);cursor:pointer}
+#hdPhonePeShareWhatsApp:active{transform:scale(.99)}
+#hdPhonePeShareWhatsApp:disabled{opacity:.7;cursor:wait}
+#hdPhonePeShareWhatsApp svg{width:21px;height:21px;flex:none}
+</style>
+<script id="hdPhonePeWhatsAppShareScriptV1">
+(function(){
+  "use strict";
+  var BUTTON_ID="hdPhonePeShareWhatsApp";
+  var SHARE_NOTE="Please share the screenshot after the payment.";
+  function addButton(){
+    var root=document.getElementById("hdPhonePeRoot")||document.querySelector(".hd-phonepe-page");
+    if(!root||!root.isConnected)return;
+    if(document.getElementById(BUTTON_ID))return;
+    var button=document.createElement("button");
+    button.type="button";
+    button.id=BUTTON_ID;
+    button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.52 0 .18 5.34.18 11.9c0 2.1.55 4.15 1.6 5.96L.08 24l6.3-1.65a11.9 11.9 0 0 0 5.7 1.45h.01C18.64 23.8 24 18.46 24 11.9c0-3.17-1.23-6.15-3.48-8.42ZM12.1 21.78a9.9 9.9 0 0 1-5.05-1.39l-.36-.22-3.74.98 1-3.65-.24-.38a9.84 9.84 0 0 1-1.51-5.22c0-5.45 4.43-9.88 9.89-9.88a9.82 9.82 0 0 1 7 2.9 9.84 9.84 0 0 1 2.9 7c0 5.45-4.44 9.88-9.89 9.88Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.66.15-.2.3-.76.97-.93 1.17-.17.2-.34.22-.64.07-.3-.15-1.26-.47-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.51.15-.17.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.66-1.6-.9-2.2-.24-.58-.48-.5-.66-.51h-.57c-.2 0-.52.08-.79.38-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.09 4.49.71.31 1.27.5 1.7.64.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg><span>Share QR on WhatsApp</span>';
+    button.addEventListener("click",sharePaymentCard);
+    root.appendChild(button);
+  }
+  function loadImage(src){
+    return new Promise(function(resolve,reject){
+      if(!src){reject(new Error("Image unavailable"));return}
+      var image=new Image();
+      image.onload=function(){resolve(image)};
+      image.onerror=function(){reject(new Error("Image could not be loaded"))};
+      image.src=src;
+      if(image.complete&&image.naturalWidth)resolve(image);
+    });
+  }
+  function drawContained(ctx,image,x,y,width,height){
+    if(!image||!image.naturalWidth||!image.naturalHeight)return;
+    var scale=Math.min(width/image.naturalWidth,height/image.naturalHeight);
+    var w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+    ctx.drawImage(image,x+(width-w)/2,y+(height-h)/2,w,h);
+  }
+  function roundedRect(ctx,x,y,width,height,radius){
+    ctx.beginPath();
+    ctx.moveTo(x+radius,y);
+    ctx.arcTo(x+width,y,x+width,y+height,radius);
+    ctx.arcTo(x+width,y+height,x,y+height,radius);
+    ctx.arcTo(x,y+height,x,y,radius);
+    ctx.arcTo(x,y,x+width,y,radius);
+    ctx.closePath();
+  }
+  function readPayment(){
+    var items=typeof window.hdPhonePeGetVisibleUPIs==="function"?window.hdPhonePeGetVisibleUPIs():[];
+    if(!items.length)throw new Error("No visible UPI QR is available. Add or unhide a UPI ID first.");
+    var selected=Number.isInteger(window.hdPhonePeIndex)?window.hdPhonePeIndex:0;
+    selected=Math.max(0,Math.min(selected,items.length-1));
+    var item=items[selected];
+    var input=document.getElementById("hdPhonePeAmountInput");
+    var raw=input?String(input.value||"").trim():String(window.hdPhonePeAmount||"").trim();
+    var value=null;
+    if(raw){
+      value=Number(raw);
+      if(!Number.isFinite(value)||value<=0)throw new Error("Enter an amount greater than zero, or clear the amount.");
+    }
+    var uri="upi://pay?pa="+encodeURIComponent(item.upiId)+"&pn="+encodeURIComponent(item.bankName||"Happy Drops");
+    if(value!==null)uri+="&am="+encodeURIComponent(value.toFixed(2));
+    uri+="&cu=INR";
+    return {item:item,value:value,uri:uri};
+  }
+  function makeQr(uri){
+    var loader=typeof window.hdPhonePeEnsureQrLibrary==="function"?window.hdPhonePeEnsureQrLibrary():Promise.reject(new Error("QR generator is unavailable"));
+    return Promise.resolve(loader).then(function(){
+      if(typeof window.QRCode!=="function")throw new Error("QR generator is unavailable");
+      var host=document.createElement("div");
+      host.style.cssText="position:fixed;left:-10000px;top:0;width:512px;height:512px;visibility:hidden;pointer-events:none";
+      document.body.appendChild(host);
+      try{
+        new window.QRCode(host,{text:uri,width:512,height:512,colorDark:"#111827",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.M});
+      }catch(error){host.remove();throw error}
+      return new Promise(function(resolve,reject){
+        requestAnimationFrame(function(){
+          var canvas=host.querySelector("canvas");
+          var image=host.querySelector("img");
+          if(canvas&&canvas.width){
+            var copy=document.createElement("canvas");
+            copy.width=canvas.width;copy.height=canvas.height;
+            copy.getContext("2d").drawImage(canvas,0,0);
+            host.remove();resolve(copy);return;
+          }
+          if(image){
+            var finish=function(){
+              if(!image.naturalWidth){host.remove();reject(new Error("Could not render the payment QR."));return}
+              var copy=document.createElement("canvas");
+              copy.width=512;copy.height=512;
+              copy.getContext("2d").drawImage(image,0,0,512,512);
+              host.remove();resolve(copy);
+            };
+            if(image.complete)finish();else{image.onload=finish;image.onerror=function(){host.remove();reject(new Error("Could not render the payment QR."))}}
+            return;
+          }
+          host.remove();reject(new Error("Could not render the payment QR."));
+        });
+      });
+    });
+  }
+  function makeCard(qrSource,payment){
+    var canvas=document.createElement("canvas");
+    canvas.width=900;canvas.height=1260;
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#eef5fb";ctx.fillRect(0,0,canvas.width,canvas.height);
+    roundedRect(ctx,28,28,844,1204,34);ctx.fillStyle="#ffffff";ctx.fill();
+    ctx.save();roundedRect(ctx,28,28,844,204,34);ctx.clip();ctx.fillStyle="#087fbd";ctx.fillRect(28,28,844,204);ctx.restore();
+    var logoNode=document.querySelector(".hd-header-logo")||document.querySelector(".home-brand-logo")||document.querySelector('img[alt*="Happy Drops"]');
+    var brandPromise=logoNode?loadImage(logoNode.currentSrc||logoNode.src).catch(function(){return null}):Promise.resolve(null);
+    var phonePromise=loadImage(window.HD_PHONEPE_LOGO_DATA_URI||"").catch(function(){return null});
+    return Promise.all([brandPromise,phonePromise]).then(function(images){
+      var brand=images[0],phone=images[1];
+      if(brand)drawContained(ctx,brand,64,54,132,142);
+      else{ctx.font="76px sans-serif";ctx.fillStyle="#ffffff";ctx.fillText("💧",82,154)}
+      ctx.fillStyle="#ffffff";ctx.font="bold 54px Arial,sans-serif";ctx.textAlign="left";ctx.fillText("Happy Drops",218,132);
+      ctx.fillStyle="#5b259f";ctx.font="bold 31px Arial,sans-serif";ctx.textAlign="center";ctx.fillText("PAYMENT QR",450,278);
+      if(phone)drawContained(ctx,phone,290,300,320,140);
+      else{ctx.fillStyle="#5f259f";ctx.font="bold 46px Arial,sans-serif";ctx.fillText("PhonePe",450,380)}
+      roundedRect(ctx,142,448,616,580,26);ctx.fillStyle="#f7f9fc";ctx.fill();ctx.strokeStyle="#d9e4ef";ctx.lineWidth=3;ctx.stroke();
+      ctx.fillStyle="#ffffff";ctx.fillRect(218,488,464,464);ctx.drawImage(qrSource,226,496,448,448);
+      ctx.fillStyle="#12304a";ctx.font="bold 40px Arial,sans-serif";ctx.textAlign="center";
+      var amountText=payment.value===null?"Amount: To be entered":"Amount: ₹"+payment.value.toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2});
+      ctx.fillText(amountText,450,1100);
+      ctx.fillStyle="#475569";ctx.font="27px Arial,sans-serif";ctx.fillText("Note: Please share the screenshot after the payment",450,1164);
+      return canvas;
+    });
+  }
+  function canvasBlob(canvas){
+    return new Promise(function(resolve,reject){
+      canvas.toBlob(function(blob){if(blob)resolve(blob);else reject(new Error("Could not prepare the share image."))},"image/png");
+    });
+  }
+  function saveImage(blob){
+    var url=URL.createObjectURL(blob),link=document.createElement("a");
+    link.href=url;link.download="Happy-Drops-PhonePe-QR.png";
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},60000);
+  }
+  async function sharePaymentCard(event){
+    var button=event.currentTarget,original=button.innerHTML;
+    button.disabled=true;button.querySelector("span").textContent="Preparing payment QR…";
+    try{
+      var payment=readPayment();
+      var qr=await makeQr(payment.uri);
+      var canvas=await makeCard(qr,payment);
+      var blob=await canvasBlob(canvas);
+      var file=new File([blob],"Happy-Drops-PhonePe-QR.png",{type:"image/png"});
+      var shareData={files:[file],title:"Happy Drops payment QR",text:SHARE_NOTE};
+      var canShareFiles=false;
+      try{canShareFiles=!!(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))}catch(_){}
+      if(canShareFiles){
+        await navigator.share(shareData);
+      }else{
+        saveImage(blob);
+        try{window.open("https://wa.me/?text="+encodeURIComponent(SHARE_NOTE),"_blank","noopener,noreferrer")}catch(_){}
+        alert("This browser cannot attach an image directly. The QR card was downloaded; attach Happy-Drops-PhonePe-QR.png in WhatsApp.");
+      }
+    }catch(error){
+      if(error&&error.name==="AbortError")return;
+      alert(error&&error.message?error.message:"Could not share the payment QR. Please try again.");
+    }finally{
+      if(button.isConnected){button.disabled=false;button.innerHTML=original}
+    }
+  }
+  function watchPage(){
+    addButton();
+    var app=document.getElementById("app")||document.body;
+    var observer=new MutationObserver(function(){addButton()});
+    observer.observe(app,{childList:true,subtree:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watchPage,{once:true});else watchPage();
+})();
+</script>
 </body></html>
 
