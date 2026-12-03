@@ -5660,8 +5660,18 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     cloudCheckPromise=(async function(){
     try{
       if(typeof window.hdEnsureCloudSession==="function")await window.hdEnsureCloudSession();
-      if(typeof window.hdCloudSyncStaffAttendance!=="function")return false;
-      var ok=await window.hdCloudSyncStaffAttendance()===true;if(ok)cloudReadyAt=Date.now();return ok;
+      var url=typeof HAPPY_DROPS_SUPABASE_URL!=="undefined"?HAPPY_DROPS_SUPABASE_URL:"";
+      var key=typeof HAPPY_DROPS_SUPABASE_PUBLISHABLE_KEY!=="undefined"?HAPPY_DROPS_SUPABASE_PUBLISHABLE_KEY:"";
+      var session=typeof hdSession!=="undefined"?hdSession:null;
+      if(!session||!session.access_token){if(typeof hdSupabase!=="undefined"&&hdSupabase&&hdSupabase.auth){var current=await hdSupabase.auth.getSession();session=current&&current.data&&current.data.session}}
+      if(!url||!key||!session||!session.access_token)return false;
+      var table=typeof HD_STAFF_ATTENDANCE_TABLE!=="undefined"?HD_STAFF_ATTENDANCE_TABLE:"happy_drops_staff_attendance_shared";
+      var shared=typeof HD_STAFF_ATTENDANCE_SHARED_KEY!=="undefined"?HD_STAFF_ATTENDANCE_SHARED_KEY:"happy-drops-manager";
+      var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},6500);
+      try{
+        var response=await fetch(url+"/rest/v1/"+table+"?select=shared_key&shared_key=eq."+encodeURIComponent(shared),{method:"GET",cache:"no-store",signal:controller.signal,headers:{apikey:key,Authorization:"Bearer "+session.access_token}});
+        if(response.ok)cloudReadyAt=Date.now();return response.ok;
+      }finally{clearTimeout(timer)}
     }catch(error){return false}
     })();
     try{return await cloudCheckPromise}finally{cloudCheckPromise=null}
@@ -6012,6 +6022,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     var all=((button&&button.textContent)||"")+" "+((button&&button.getAttribute("onclick"))||"");
     return ["add","edit","delete"].indexOf(action)>=0||/save|submit|update|mark as closed|reopen|refund|return cans|water refill|add cans|hide|show|pattern/i.test(all);
   }
+  function formStateSignature(){return JSON.stringify(Array.from(document.querySelectorAll("#app input,#app textarea,#app select")).map(function(input){return [input.id||"",input.name||"",input.type||"",String(input.value||""),!!input.checked,input.disabled?1:0]}))}
   function prevent(event){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation()}
   [["dealers","dealers"],["openDealer","dealers"],["rentals","rentals"],["newRental","rentals"],["openRental","rentals"],["editRentalCustomer","rentals"],["stock","stock"],["money","money"],["attendance","attendance"],["backwash","backwash"],["salesPage","sales"],["hdOpenSalesBillingV7","sales"],["transactionsPage","transactions"],["phonepePage","phonepe"]].forEach(function(pair){guardRoute(pair[0],pair[1])});
   function onlineClickGuard(event){
@@ -6024,11 +6035,13 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     if(!actionIsWrite(button,action))return;
     prevent(event);
     if(pendingClicks.has(button))return;
+    var screenTitle=((document.querySelector("#app h1,#app h2,#app h3")||{}).textContent||"").trim(),formState=formStateSignature(),buttonId=button.id,buttonCode=button.getAttribute("onclick")||"",buttonLabel=(button.textContent||"").trim().toLowerCase();
     pendingClicks.add(button);
     cloudReachable().then(function(connected){
-      if(!button.isConnected){toast("The page changed. Review it and retry.");return}
       if(!connected){toast("Internet and cloud access are required before saving. Your form is still open.");return}
-      replayedClick=button;button.click();
+      var target=button;
+      if(!target.isConnected){var currentTitle=((document.querySelector("#app h1,#app h2,#app h3")||{}).textContent||"").trim();if(currentTitle!==screenTitle||formStateSignature()!==formState)return;target=buttonId?document.getElementById(buttonId):null;if(!target){target=Array.from(document.querySelectorAll("#app button,#app [role=button],body .modal button")).find(function(candidate){return (candidate.getAttribute("onclick")||"")===buttonCode&&(candidate.textContent||"").trim().toLowerCase()===buttonLabel})}if(!target)return}
+      replayedClick=target;target.click();
     }).catch(function(){toast("Could not reach the shared cloud. Your form is still open.")}).finally(function(){pendingClicks.delete(button)});
   }
   document.addEventListener("click",onlineClickGuard,true);
