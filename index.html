@@ -6328,6 +6328,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
 .hd-invoice-table th:nth-child(1){width:8%}.hd-invoice-table th:nth-child(2){width:42%}.hd-invoice-table th:nth-child(3){width:15%}.hd-invoice-table th:nth-child(4){width:16%}.hd-invoice-table th:nth-child(5){width:19%}
 .hd-invoice-total{display:flex;justify-content:flex-end;margin:12px 0 4px}
 .hd-invoice-total strong{padding:9px 12px;border:1px solid #243746;font-size:14px}
+.hd-invoice-extra-totals{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin:0 0 8px;color:#172b3b;font-size:13px;font-weight:700}
+.hd-invoice-extra-total{display:flex;justify-content:space-between;gap:18px;width:min(250px,100%);padding:2px 4px}
 .hd-invoice-share-row{display:flex;gap:8px;justify-content:center;margin:12px 0 2px}.hd-invoice-share-row .btn{flex:1;min-width:0;width:auto;background:#128c4a;color:#fff;border-color:#128c4a}.hd-invoice-print-button{background:#1769aa!important;border-color:#1769aa!important}.hd-invoice-thermal-paper{display:none}
 
 
@@ -6383,6 +6385,12 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     return Number.isFinite(n)?n:0;
   }
   function money(value){return "₹"+number(value).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2})}
+  function hasInvoiceValue(value){return value!==null&&value!==undefined&&String(value).trim()!==""}
+  function invoiceExtraTotalsMarkup(data){
+    var delivery=hasInvoiceValue(data.deliveryCharges)?escapeHtml(money(data.deliveryCharges)):"";
+    var advance=hasInvoiceValue(data.advancePaid)?escapeHtml(money(data.advancePaid)):"";
+    return '<div class="hd-invoice-extra-totals"><div class="hd-invoice-extra-total"><span>Delivery Charges</span><span>'+delivery+'</span></div><div class="hd-invoice-extra-total"><span>Advance Paid</span><span>'+advance+'</span></div></div>';
+  }
   function field(data,names){
     for(var i=0;i<names.length;i++){var key=norm(names[i]);if(Object.prototype.hasOwnProperty.call(data,key)&&data[key]!==""&&data[key]!=null)return data[key]}
     return "";
@@ -6467,7 +6475,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     }).join("");
     var period=[data.billingStart,data.billingEnd].filter(Boolean).join(" to ");
     function detail(label,value){return value?'<div class="hd-thermal-line"><span>'+label+':</span><span>'+escapeHtml(value)+'</span></div>':""}
-    return '<article id="hdInvoiceThermalPaper" class="hd-invoice-thermal-paper"><header class="hd-thermal-center"><div class="hd-thermal-brand">HAPPY DROPS</div><div class="hd-thermal-subtitle">SRI CHAITANYA AQUA PRODUCTS</div><div>GSTIN: 37AIOPB2737R1ZN</div><div>FSSAI: 1012307000004</div><div>#12/204/1, Bharathamatha Center</div><div>Tadepalli, Guntur (Dt), Andhra Pradesh, 522501</div><div>Cell: 8367234777, 7893234777</div></header><hr class="hd-thermal-rule"><div class="hd-thermal-center"><b>BILL OF SUPPLY</b></div>'+detail("Invoice No",data.invoiceNo)+detail("Invoice Date",data.date)+detail("Billing Period",period)+detail("Delivery By",data.deliveryBy)+'<hr class="hd-thermal-rule"><b>Customer</b>'+detail("Name",data.name)+detail("Mobile",data.mobile)+(data.address?'<div class="hd-thermal-address"><b>Address:</b> '+escapeHtml(data.address)+'</div>':"")+'<hr class="hd-thermal-rule"><b>Items</b>'+(products||'<div>No product lines found.</div>')+'<hr class="hd-thermal-rule"><div class="hd-thermal-line"><b>Total</b><b>Rs. '+escapeHtml(money(data.total))+'</b></div><div class="hd-thermal-center hd-thermal-item-detail">Thank you for choosing Happy Drops</div></article>';
+    return '<article id="hdInvoiceThermalPaper" class="hd-invoice-thermal-paper"><header class="hd-thermal-center"><div class="hd-thermal-brand">HAPPY DROPS</div><div class="hd-thermal-subtitle">SRI CHAITANYA AQUA PRODUCTS</div><div>GSTIN: 37AIOPB2737R1ZN</div><div>FSSAI: 1012307000004</div><div>#12/204/1, Bharathamatha Center</div><div>Tadepalli, Guntur (Dt), Andhra Pradesh, 522501</div><div>Cell: 8367234777, 7893234777</div></header><hr class="hd-thermal-rule"><div class="hd-thermal-center"><b>BILL OF SUPPLY</b></div>'+detail("Invoice No",data.invoiceNo)+detail("Invoice Date",data.date)+detail("Billing Period",period)+detail("Delivery By",data.deliveryBy)+'<hr class="hd-thermal-rule"><b>Customer</b>'+detail("Name",data.name)+detail("Mobile",data.mobile)+(data.address?'<div class="hd-thermal-address"><b>Address:</b> '+escapeHtml(data.address)+'</div>':"")+'<hr class="hd-thermal-rule"><b>Items</b>'+(products||'<div>No product lines found.</div>')+'<hr class="hd-thermal-rule"><div class="hd-thermal-line"><b>Billed Amount</b><b>'+escapeHtml(money(data.total))+'</b></div><div class="hd-thermal-line"><span>Delivery Charges</span><span>'+(hasInvoiceValue(data.deliveryCharges)?escapeHtml(money(data.deliveryCharges)):"")+'</span></div><div class="hd-thermal-line"><span>Advance Paid</span><span>'+(hasInvoiceValue(data.advancePaid)?escapeHtml(money(data.advancePaid)):"")+'</span></div><div class="hd-thermal-center hd-thermal-item-detail">Thank you for choosing Happy Drops</div></article>';
   }
   function renderInvoice(data){
     activeInvoice=data;shareFile=null;
@@ -6480,6 +6488,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     var metaLeft='<div class="hd-invoice-meta-col"><div class="hd-invoice-meta-line"><b>Invoice No</b><span>:</span><span>'+escapeHtml(data.invoiceNo)+'</span></div><div class="hd-invoice-meta-line"><b>Invoice Date</b><span>:</span><span>'+escapeHtml(data.date)+'</span></div><div class="hd-invoice-meta-line"><b>Billing Period</b><span>:</span><span>'+escapeHtml(period)+'</span></div><div class="hd-invoice-meta-line"><b>Delivery By</b><span>:</span><span>'+escapeHtml(data.deliveryBy)+'</span></div></div>';
     var metaRight='<div class="hd-invoice-meta-col"><div class="hd-invoice-meta-line"><b>Name</b><span>:</span><span>'+escapeHtml(data.name)+'</span></div><div class="hd-invoice-meta-line"><b>Mobile No</b><span>:</span><span>'+escapeHtml(data.mobile)+'</span></div><div class="hd-invoice-meta-line"><b>Address</b><span>:</span><span>'+escapeHtml(data.address)+'</span></div></div>';
     result.innerHTML='<article class="hd-invoice-paper" id="hdInvoicePaper"><div class="hd-invoice-paper-head"><span class="hd-invoice-recipient">Original for Recipient</span><div class="hd-invoice-brandrow">'+(logo?'<img class="hd-invoice-logo" src="'+escapeHtml(logo)+'" alt="Happy Drops">':'')+'<div class="hd-invoice-brandname">HAPPY DROPS</div></div><div class="hd-invoice-company">SRI CHAITANYA AQUA PRODUCTS<small>GSTIN: 37AIOPB2737R1ZN (Composition Dealer) · FSSAI: 1012307000004<br>#12/204/1, Bharathamatha Center, Tadepalli, Guntur (Dt), Andhra Pradesh, 522501.<br>Cell: 8367234777, 7893234777 · E-mail: happydropscare@gmail.com</small></div></div><div class="hd-invoice-title"><span>Bill of Supply</span></div><div class="hd-invoice-meta">'+metaLeft+metaRight+'</div><div class="hd-invoice-table-wrap"><table class="hd-invoice-table"><thead><tr><th>S. No</th><th>Particulars</th><th>Quantity</th><th>Unit Price</th><th>Amount (Rs.)</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="hd-invoice-total"><strong>Billed Amount: '+escapeHtml(money(data.total))+'</strong></div></article><div class="hd-invoice-share-row"><button type="button" id="hdInvoiceShareButton" class="btn" onclick="hdInvoiceShare()">WhatsApp</button><button type="button" id="hdInvoiceThermalPrintButton" class="btn hd-invoice-print-button" onclick="hdInvoiceThermalPrint()">Thermal Print</button></div><div class="hd-invoice-share-status" id="hdInvoiceShareStatus"></div>'+thermalReceiptMarkup(data);
+    var totalNode=result.querySelector("#hdInvoicePaper .hd-invoice-total");if(totalNode)totalNode.insertAdjacentHTML("afterend",invoiceExtraTotalsMarkup(data));
     prepareShareImage(data);
   }
   function wrapText(ctx,text,maxWidth){
@@ -6537,9 +6546,12 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Ba
     ctx.strokeRect(tableX,tableY,tableW,tableBottom-tableY);
     x=tableX;for(var v=0;v<widths.length-1;v++){x+=widths[v];ctx.beginPath();ctx.moveTo(x,tableY);ctx.lineTo(x,tableBottom);ctx.stroke()}
     for(var r=0;r<=renderRows.length;r++){var yy=tableY+headerH+r*rowH;ctx.beginPath();ctx.moveTo(tableX,yy);ctx.lineTo(tableX+tableW,yy);ctx.stroke()}
-    var totalY=tableBottom+22;
-    ctx.strokeRect(W-430,totalY,370,58);ctx.textAlign="left";ctx.font="bold 20px Arial";ctx.fillStyle="#172b3b";ctx.fillText("Billed Amount:",W-414,totalY+37);
-    ctx.textAlign="right";ctx.fillText(money(data.total),W-78,totalY+37);
+    var totalRows=[{label:"Billed Amount",value:money(data.total),bold:true}];
+    totalRows.push({label:"Delivery Charges",value:hasInvoiceValue(data.deliveryCharges)?money(data.deliveryCharges):""});
+    totalRows.push({label:"Advance Paid",value:hasInvoiceValue(data.advancePaid)?money(data.advancePaid):""});
+    var totalY=tableBottom+22,totalRowHeight=40,totalBoxHeight=totalRows.length*totalRowHeight+12;
+    ctx.strokeRect(W-430,totalY,370,totalBoxHeight);
+    totalRows.forEach(function(row,index){var y=totalY+27+index*totalRowHeight;ctx.textAlign="left";ctx.font=(row.bold?"bold ":"")+"19px Arial";ctx.fillStyle="#172b3b";ctx.fillText(row.label+":",W-414,y);ctx.textAlign="right";ctx.fillText(row.value,W-78,y)});
     ctx.strokeRect(60,28,W-120,H-56);
     return canvas;
   }
