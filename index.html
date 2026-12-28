@@ -290,7 +290,7 @@ async function hdManualCloudSync(){
     if(typeof window.hdEnsureCloudSession==='function')await window.hdEnsureCloudSession();
     if(!hdSupabase||!hdSession)throw new Error('Cloud sign-in did not complete.');
     const bootstrapped=await hdCloudBootstrap();
-    if(bootstrapped===false)throw new Error('Cloud startup sync did not complete. Check the cloud status details and retry.');
+    if(bootstrapped===false)throw new Error(window.hdCloudLastError||'Cloud startup sync did not complete.');
     const pushed=await hdCloudSyncRentals();
     if(pushed===false)throw new Error('Rental cloud sync failed.');
     if(typeof hdCloudSyncStaffAttendance==='function'){
@@ -647,7 +647,7 @@ async function hdCloudBootstrap(){
       hdSetCloudStatus('syncing','Loading cloud data…');
       await hdLoadRentalsAndMerge();
       const pushed=await hdCloudSyncRentals();
-       if(pushed===false)return false;
+       if(pushed===false)throw new Error(window.hdCloudLastError||"Rental cloud sync failed without details.");
        const staffReady=await hdCloudSyncStaffAttendance(); if(!staffReady)throw new Error(window.hdStaffAttendanceCloudError||"Shared staff and attendance cloud sync failed."); await hdStartStaffAttendanceRealtime();
        await hdStartRentalRealtime();
       hdCloudBadge();
@@ -656,6 +656,7 @@ async function hdCloudBootstrap(){
       hdSetCloudStatus('synced','Cloud synced successfully');
       return true;
     }catch(e){
+      window.hdCloudLastError=[e?.message,e?.details,e?.hint,e?.code].filter(Boolean).join(' — ')||String(e||'Cloud load failed');
       console.error('Cloud load error',e);
       if(typeof R==='undefined'||!R)R={};
       hdCloudBadge();
@@ -668,10 +669,11 @@ async function hdCloudBootstrap(){
   return hdCloudBootstrapPromise;
 }
 async function hdCloudSyncRentals(){
-  if(!hdSupabase||!hdSession)return false;
+  if(!hdSupabase||!hdSession){window.hdCloudLastError=!hdSupabase?"Supabase cloud client is not initialized.":"Cloud login session is missing.";return false;}
   if(hdCloudSyncPromise){hdCloudSyncAgain=true;return hdCloudSyncPromise;}
   hdCloudBusy=true;
   const runPromise=(async()=>{
+  window.hdCloudLastError='';
   hdSetCloudStatus('syncing','Syncing to cloud…');
   try{
     do{
@@ -715,6 +717,7 @@ async function hdCloudSyncRentals(){
     }while(hdCloudSyncAgain);
     return true;
   }catch(e){
+    window.hdCloudLastError=[e?.message,e?.details,e?.hint,e?.code].filter(Boolean).join(' — ')||String(e||'Cloud sync failed');
     console.error('Cloud sync error',e);
     hdSetCloudStatus(navigator.onLine?'error':'offline',(e&&e.message)?('Cloud sync failed: '+e.message):(navigator.onLine?'Cloud sync failed':'Offline'));
     return false;
@@ -736,6 +739,7 @@ async function hdRefreshRentalsFromCloud(){
     hdSetCloudStatus('synced','Cloud synced successfully');
     return true;
   }catch(e){
+    window.hdCloudLastError=[e?.message,e?.details,e?.hint,e?.code].filter(Boolean).join(' — ')||String(e||'Cloud refresh failed');
     console.error('Cloud refresh error',e);
     hdSetCloudStatus(navigator.onLine?'error':'offline',(e&&e.message)?('Cloud refresh failed: '+e.message):(navigator.onLine?'Cloud refresh failed':'Offline'));
     return false;
@@ -1017,7 +1021,7 @@ window.addEventListener("online",syncNow);
 window.addEventListener("offline",updateSyncBadge);
 window.addEventListener("online",()=>hdSetCloudStatus(hdSession?"syncing":"connecting",hdSession?"Reconnecting to cloud…":"Cloud login required"));
 window.addEventListener("online",()=>{if(hdSession)setTimeout(()=>hdCloudSyncRentals(),500);});
-window.addEventListener("offline",()=>hdSetCloudStatus("offline","Offline"));window.addEventListener("online",()=>{setTimeout(async()=>{try{if(typeof window.hdEnsureCloudSession==='function')await window.hdEnsureCloudSession();if(!hdSupabase||!hdSession)throw new Error('Cloud sign-in did not complete.');const ready=await hdCloudBootstrap();if(ready===false)throw new Error('Cloud startup sync did not complete.');if(typeof hdCloudSyncStaffAttendance==='function'){const staffReady=await hdCloudSyncStaffAttendance();if(!staffReady)throw new Error(window.hdStaffAttendanceCloudError||'Staff cloud sync failed.');}await hdStartStaffAttendanceRealtime();await hdStartRentalRealtime();}catch(e){console.warn('Cloud reconnect after network recovery failed',e);hdSetCloudStatus(navigator.onLine?'error':'offline',e?.message||'Cloud reconnect failed');}},500)});
+window.addEventListener("offline",()=>hdSetCloudStatus("offline","Offline"));window.addEventListener("online",()=>{setTimeout(async()=>{try{if(typeof window.hdEnsureCloudSession==='function')await window.hdEnsureCloudSession();if(!hdSupabase||!hdSession)throw new Error('Cloud sign-in did not complete.');const ready=await hdCloudBootstrap();if(ready===false)throw new Error(window.hdCloudLastError||'Cloud startup sync did not complete.');if(typeof hdCloudSyncStaffAttendance==='function'){const staffReady=await hdCloudSyncStaffAttendance();if(!staffReady)throw new Error(window.hdStaffAttendanceCloudError||'Staff cloud sync failed.');}await hdStartStaffAttendanceRealtime();await hdStartRentalRealtime();}catch(e){console.warn('Cloud reconnect after network recovery failed',e);hdSetCloudStatus(navigator.onLine?'error':'offline',e?.message||'Cloud reconnect failed');}},500)});
 setInterval(syncNow,5000);
 
 function syncProducts(){
