@@ -281,11 +281,34 @@ function hdSetCloudStatus(state,text){
   const t=document.getElementById('hdCloudStatusText');
   let displayState=state||'connecting';
   if(!navigator.onLine)displayState='offline';
-  else if(hdSession&&hdCloudHasSynced&&['connecting','syncing','error'].includes(displayState))displayState='synced';
   if(e){e.dataset.state=displayState;e.title=text||'Cloud sync status';e.setAttribute('aria-label',text||'Cloud sync status');}
   if(t)t.textContent=text||'Cloud';
 }
-async function hdManualCloudSync(){if(!hdSupabase||!hdSession){hdSetCloudStatus('connecting','Cloud login required');return;}hdSetCloudStatus('syncing','Syncing…');try{const pushed=await hdCloudSyncRentals();if(pushed===false)throw new Error('Cloud push failed; see the sync status message.');const refreshed=await hdRefreshRentalsFromCloud();if(!refreshed)throw new Error('Cloud refresh failed.');hdSetCloudStatus('synced','Cloud synced successfully');}catch(e){console.error('Manual cloud sync error',e);const message=e?.message||(navigator.onLine?'Cloud sync failed':'Offline');hdSetCloudStatus(navigator.onLine?'error':'offline',message);alert('Cloud sync failed: '+message);}}
+async function hdManualCloudSync(){
+  hdSetCloudStatus('connecting','Reconnecting to cloud…');
+  try{
+    if(typeof window.hdEnsureCloudSession==='function')await window.hdEnsureCloudSession();
+    if(!hdSupabase||!hdSession)throw new Error('Cloud sign-in did not complete.');
+    const bootstrapped=await hdCloudBootstrap();
+    if(bootstrapped===false)throw new Error('Cloud startup sync did not complete. Check the cloud status details and retry.');
+    const pushed=await hdCloudSyncRentals();
+    if(pushed===false)throw new Error('Rental cloud sync failed.');
+    if(typeof hdCloudSyncStaffAttendance==='function'){
+      const staffReady=await hdCloudSyncStaffAttendance();
+      if(!staffReady)throw new Error(window.hdStaffAttendanceCloudError||'Staff and attendance cloud sync failed.');
+    }
+    await hdStartStaffAttendanceRealtime();
+    await hdStartRentalRealtime();
+    const refreshed=await hdRefreshRentalsFromCloud();
+    if(!refreshed)throw new Error('Cloud refresh failed.');
+    hdSetCloudStatus('synced','Cloud synced successfully');
+  }catch(e){
+    console.error('Manual cloud reconnect error',e);
+    const message=e?.message||(navigator.onLine?'Cloud sync failed':'Offline');
+    hdSetCloudStatus(navigator.onLine?'error':'offline',message);
+    alert('Cloud sync failed: '+message);
+  }
+}
 
 function hdShowAuth(){let old=document.getElementById('cloudAuthOverlay');if(old)old.remove();const e=document.createElement('div');e.id='cloudAuthOverlay';e.innerHTML=`<div id="cloudAuthBox"><h3>🔐 Happy Drops</h3><p>Enter your PIN to open Happy Drops Manager.</p><input id="hdLoginPin" type="password" inputmode="numeric" maxlength="4" placeholder="Enter PIN" autocomplete="off" onkeydown="if(event.key==='Enter')hdSignIn()"><button class="btn" style="width:100%;margin-top:8px" onclick="hdSignIn()">Login</button><div id="cloudAuthMsg"></div></div>`;document.body.appendChild(e);e.style.display='flex';setTimeout(()=>document.getElementById('hdLoginPin')?.focus(),50);}
 async function hdSignIn(){if(!hdSupabase)return;hdSetCloudStatus('connecting','Connecting to cloud…');const pin=(document.getElementById('hdLoginPin')?.value||'').trim();if(pin!=='8009'){hdCloudMessage('Wrong OTP/PIN\nPlease enter correct OTP/PIN.','#c62828');return;}hdCloudMessage('Connecting to cloud…');try{let data=(await hdSupabase.auth.getSession()).data;let session=data?.session||null;if(!session){const r=await hdSupabase.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session;}hdSession=session;const ov=document.getElementById('cloudAuthOverlay');if(ov)ov.remove();await hdCloudBootstrap();setTimeout(()=>hdStartPushRegistration(),0);}catch(e){console.error('Cloud PIN login error',e);hdCloudMessage('Cloud login is not enabled yet. Please enable Anonymous Sign-Ins in Supabase Authentication settings.','#c62828');}}
@@ -847,7 +870,7 @@ window.hdEnsureCloudSession=async function(){
   })();
   hdCloudAuthPromise=authPromise;
   try{return await authPromise;}
-  catch(error){var message=String(error&&error.message||error||"");if(location.protocol==="file:"&&/Failed to fetch/i.test(message))throw new Error("Cloud sign-in is blocked in this direct file preview. Double-click Open_Happy_Drops_Local_Test.bat and use http://127.0.0.1:18787/ to test cloud sync.");if(/Failed to fetch/i.test(message))throw new Error("Cloud sign-in request could not reach Supabase. This browser reports Failed to fetch.");throw error;}
+  catch(error){var message=String(error&&error.message||error||"");if(location.protocol==="file:"&&/Failed to fetch/i.test(message))throw new Error("Cloud sign-in is blocked in this direct file preview. Double-click Open_Happy_Drops_Local_Test.bat and use http://127.0.0.1:18789/ to test cloud sync.");if(/Failed to fetch/i.test(message))throw new Error("Cloud sign-in request could not reach Supabase. This browser reports Failed to fetch.");throw error;}
   finally{if(hdCloudAuthPromise===authPromise)hdCloudAuthPromise=null;}
 }; // Happy Drops Manager Web Push registration
 const HD_VAPID_PUBLIC_KEY = "BGH9PGlRYn0dhEb23is7HW1SMKrVcJj2ud718u5DBcSSvbI5c-AH7vZacaIyahOsvCxfuogKcPjyG6b0MYhMJJw";
@@ -994,7 +1017,7 @@ window.addEventListener("online",syncNow);
 window.addEventListener("offline",updateSyncBadge);
 window.addEventListener("online",()=>hdSetCloudStatus(hdSession?"syncing":"connecting",hdSession?"Reconnecting to cloud…":"Cloud login required"));
 window.addEventListener("online",()=>{if(hdSession)setTimeout(()=>hdCloudSyncRentals(),500);});
-window.addEventListener("offline",()=>hdSetCloudStatus("offline","Offline"));
+window.addEventListener("offline",()=>hdSetCloudStatus("offline","Offline"));window.addEventListener("online",()=>{setTimeout(async()=>{try{if(typeof window.hdEnsureCloudSession==='function')await window.hdEnsureCloudSession();if(!hdSupabase||!hdSession)throw new Error('Cloud sign-in did not complete.');const ready=await hdCloudBootstrap();if(ready===false)throw new Error('Cloud startup sync did not complete.');if(typeof hdCloudSyncStaffAttendance==='function'){const staffReady=await hdCloudSyncStaffAttendance();if(!staffReady)throw new Error(window.hdStaffAttendanceCloudError||'Staff cloud sync failed.');}await hdStartStaffAttendanceRealtime();await hdStartRentalRealtime();}catch(e){console.warn('Cloud reconnect after network recovery failed',e);hdSetCloudStatus(navigator.onLine?'error':'offline',e?.message||'Cloud reconnect failed');}},500)});
 setInterval(syncNow,5000);
 
 function syncProducts(){
