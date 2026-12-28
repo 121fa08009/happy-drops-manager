@@ -640,7 +640,7 @@ async function hdLoadRentalsAndMerge(){
 async function hdCloudBootstrap(){
   if(!hdSupabase||!hdSession)return;
   const userId=String(hdSession.user?.id||'');
-  if(hdCloudHasSynced&&hdCloudBootstrappedUserId===userId)return true;
+  if(hdCloudHasSynced&&hdCloudBootstrappedUserId===userId){hdSetCloudStatus('synced','Cloud synced successfully');return true;}
   if(hdCloudBootstrapPromise)return hdCloudBootstrapPromise;
   hdCloudBootstrapPromise=(async()=>{
     try{
